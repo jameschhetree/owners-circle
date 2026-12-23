@@ -61,7 +61,6 @@ async function sync(force=false){
  await write('inventory',out,old.etag)
  return out
 }
-const attempts=new Map()
 const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
@@ -70,7 +69,7 @@ module.exports=async(req,res)=>{
  const reply=(data,status=200)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data))}
  const go=url=>{res.statusCode=303;res.setHeader('Location',url);res.end()}
  const html=login=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(shell(login))}
- const cookie=v=>res.setHeader('Set-Cookie','__Host-oc='+v+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(v?43200:0))
+ const cookie=(v,remember=false)=>res.setHeader('Set-Cookie','__Host-oc='+v+'; Path=/; Secure; HttpOnly; SameSite=Lax'+(!v?'; Max-Age=0':remember?'; Max-Age=2592000':''))
  try{
   const url=new URL(req.url,'https://www.ownerscircle.club'), view=req.query?.view||url.searchParams.get('view')||url.pathname.slice(1)
   const post=req.method==='POST'
@@ -86,15 +85,13 @@ module.exports=async(req,res)=>{
   if(!post&&view==='dashboard')return signed?html(false):go('/login')
   const body=post?req.body:{}
   if(post&&body.action==='login'){
-   const ip=req.headers['x-real-ip']||req.socket.remoteAddress,t=Date.now()
-   for(const [k,v] of attempts)if(v.until<t)attempts.delete(k)
-   const a=attempts.get(ip)||{n:0,until:t+600000}
-   if(a.n>=8)return reply({error:'Try again in ten minutes.'},429)
-   if(body.username!=='admin'||typeof body.password!=='string'||!equal(body.password,env.DASHBOARD_PASSWORD)){
-    a.n++;attempts.set(ip,a);return reply({error:'Check your username and password.'},401)
+   const t=Date.now()
+   if(typeof body.username!=='string'||body.username.trim().toLowerCase()!=='admin'||typeof body.password!=='string'||!equal(body.password,env.DASHBOARD_PASSWORD)){
+    await new Promise(resolve=>setTimeout(resolve,900))
+    return reply({error:'Check your username and password.'},401)
    }
-   attempts.delete(ip)
-   const until=t+43200000;cookie(until+'.'+mac('session:'+until+':'+env.DASHBOARD_PASSWORD));return reply({ok:true})
+   const remember=body.remember===true
+   const until=t+(remember?2592000000:43200000);cookie(until+'.'+mac('session:'+until+':'+env.DASHBOARD_PASSWORD),remember);return reply({ok:true})
   }
   if(post&&body.action==='logout'){cookie('');return reply({ok:true})}
   if(!signed)return reply({error:'Sign in required'},401)

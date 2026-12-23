@@ -179,6 +179,7 @@ document.addEventListener('click',async e=>{
 })
 document.addEventListener('change',e=>{
  const el=e.target
+ if(el.id==='showPass'){$('#sign [name=password]').type=el.checked?'text':'password';return}
  if(el.id==='days')days=+el.value
  else if(el.id==='scope'){scope=el.value;channel=''}
  else if(el.id==='channel')channel=el.value
@@ -193,7 +194,7 @@ document.addEventListener('submit',async e=>{
  const f=e.target,obj=Object.fromEntries(new FormData(f)),id=f.dataset.id
  const b=f.querySelector('button');b.disabled=true
  try{
- if(f.id==='sign'){await api({...obj,action:'login'});location.replace('/dashboard')}
+ if(f.id==='sign'){await api({...obj,remember:obj.remember==='on',action:'login'});location.replace('/dashboard')}
  if(f.id==='ask')await analyze(obj.q)
  if(f.id==='tag')await save({...board,tags:{...board.tags,[id]:obj}})
  if(f.id==='record')await save({...board,records:[...board.records.filter(x=>x.id!==id),{...obj,kind:f.dataset.kind,id:id||crypto.randomUUID()}]})
@@ -202,7 +203,7 @@ document.addEventListener('submit',async e=>{
 })
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 if(document.body.id==='login'){
- app.innerHTML=`<form id="sign">${brand}<h1>Welcome back</h1><p>Sign in to the producer workspace.</p>${input('Username','username','','autocomplete="username" required')}${input('Password','password','','type="password" autocomplete="current-password" required')}<div class="err" role="alert"></div><button class="primary">Sign in ${icon('chevron-right')}</button><small class="center"><a href="/">Back to Owner’s Circle</a></small></form>`
+ app.innerHTML=`<form id="sign">${brand}<h1>Welcome back</h1><p>Sign in to the producer workspace.</p>${input('Username','username','','autocomplete="username" autocapitalize="none" spellcheck="false" required')}${input('Password','password','','type="password" autocomplete="current-password" required')}<label class="row"><input id="showPass" style="width:auto;margin:0" type="checkbox">Show password</label><label class="row"><input name="remember" style="width:auto;margin:0" type="checkbox">Remember me for 30 days</label><div class="err" role="alert"></div><button class="primary">Sign in ${icon('chevron-right')}</button><small class="center"><a href="/">Back to Owner’s Circle</a></small></form>`
 }else{
  app.innerHTML='<div class="card center" style="margin:15vh auto;max-width:420px"><h2>Owner’s Circle</h2><p>Loading the latest readings…</p></div>'
  load(false).catch(()=>{app.innerHTML='<div class="card center">Workspace unavailable. <a href="/dashboard">Retry</a></div>'})
