@@ -50,7 +50,7 @@ function overview(){
  const rows=data.rows.filter((_,i)=>scopeOK(i)),views=sum(posts,'views'),actions=sum(posts,'actions')
  const publishedEpisodes=posts.filter(p=>p.type==='Episode').length
  const totalEpisodes=all.filter(p=>p.type==='Episode').length
- const episodeLabel=scope==='jaco'?'Personal accounts only':publishedEpisodes+' full episode'+(publishedEpisodes===1?'':'s')+(days?' in '+days+' days · '+totalEpisodes+' total':' all time')
+ const episodeLabel=scope==='jaco'?'Host accounts only':publishedEpisodes+' full episode'+(publishedEpisodes===1?'':'s')+(days?' in '+days+' days · '+totalEpisodes+' total':' all time')
  const breakdown=data.rows.map((r,i)=>({...r,i,n:sum(posts.filter(p=>p.i===i),'views')})).filter(r=>scopeOK(r.i)).sort((a,b)=>b.n-a.n)
  const h=Object.keys(data.history).sort().filter(d=>d>=range()),start=data.history[h[0]],end=data.history[h.at(-1)],both=all.filter(p=>start?.counts[p.key]!=null&&end?.counts[p.key]!=null),ids=data.rows.map((_,i)=>i).filter(scopeOK)
  const delta=h.length>1?both.reduce((n,p)=>n+end.counts[p.key]-start.counts[p.key],0):null
@@ -92,7 +92,7 @@ async function analyze(q){
  const metric=/shar/.test(s)?'shares':/sav/.test(s)?'saves':/comment/.test(s)?'comments':/like/.test(s)?'likes':'views'
  const terms=s.match(/\b(ai|money|brand|community|leadership|entrepreneurship|marketing|business|networking|music|real estate|fitness)\b/g)||[]
  const a=posts.filter(p=>(!platform||account(p).platform===platform)&&(!guest||epName(p.ep)===guest.g)&&(!/clips?/.test(s)||p.type==='Clip')&&terms.every(t=>(p.topic+' '+p.caption).toLowerCase().includes(t))).sort((a,b)=>b[metric]-a[metric])
- const summary=`${days?range():'Earliest available'} through ${date(Date.now())} · ${scope==='all'?'Show and personal accounts':scope==='show'?'Show only':'Jaco only'}. ${a.length} publications, ${fmt(sum(a,'views'))} lifetime views, ${fmt(sum(a,'shares'))} shares and ${fmt(sum(a,'saves'))} saves. Median views per post: ${fmt(median(a.map(p=>p.views)))}.`
+ const summary=`${days?range():'Earliest available'} through ${date(Date.now())} · ${scope==='all'?'Show and host accounts':scope==='show'?'Show only':'Jaco only'}. ${a.length} publications, ${fmt(sum(a,'views'))} lifetime views, ${fmt(sum(a,'shares'))} shares and ${fmt(sum(a,'saves'))} saves. Median views per post: ${fmt(median(a.map(p=>p.views)))}.`
  dest.innerHTML=`<div class="card hero"><h2>${s.includes('sponsor')?'Sponsor summary':'Ranked by '+metric}</h2><p>${summary}</p></div><p id="model">Using local filters and calculations. On-device AI commentary requires an available browser model.</p>${clips(a,5)}`
  if(!a.length||!window.LanguageModel)return
  let session
@@ -120,7 +120,7 @@ function settings(){
  <div class="card space"><h2>Coverage &amp; history</h2><p>${Object.keys(data.history).length} daily readings since ${Object.keys(data.history).sort()[0]}. Latest provider measurement: ${stamp(Object.values(data.posts).map(p=>p.updated).filter(Boolean).sort().at(-1))}.</p><p>Discovery covers up to 365 days. Previously captured publications remain in the inventory. ${Object.values(data.posts).filter(p=>p.seen!==date(data.time)).length} publications were retained from earlier readings. The same clip posted to different accounts counts once per publication. Views do not represent unique people.</p><p>Followers include subscribers and may overlap. Engagement adds available likes, comments, shares and saves, divided by views. Missing platform metrics can understate comparisons.</p>${btn('history','Download daily readings','download')}</div>`
 }
 let weeklyReport
-const showTitles=['YouTube','TikTok','Instagram']
+const showTitles=['YouTube','TikTok','Instagram','TikTok','Instagram']
 function sponsorData(){
  const end=date(data.time),start=date(data.time-29*day)
  const platforms=showTitles.map((label,i)=>{
@@ -128,25 +128,25 @@ function sponsorData(){
   const measured=list.filter(p=>p.views!=null)
   return {label,handle:data.rows[i].handle,count:list.length,measured:measured.length,views:measured.length?sum(measured,'views'):null}
  })
- const sample=Object.values(data.posts).filter(p=>p.i<3&&p.views!=null&&p.type==='video'&&date(p.date)>=start&&date(p.date)<=end&&!p.url?.includes('/stories/')&&p.caption&&/^https:\/\/(www\.)?(youtube\.com|instagram\.com|tiktok\.com|youtu\.be)\//.test(p.url)).sort((a,b)=>b.views-a.views)
- const picks=[sample[0],sample.find(p=>p.i!==sample[0]?.i)].filter(Boolean)
- return {platforms,start,end,picks,count:sum(platforms,'measured'),views:sum(platforms,'views'),available:!data.failed&&data.rows.slice(0,3).every(r=>r.ok)&&Date.now()-data.time<36*3600000&&platforms.every(r=>r.views!=null)}
+ const sample=Object.values(data.posts).filter(p=>p.i<5&&p.views!=null&&p.type==='video'&&date(p.date)>=start&&date(p.date)<=end&&!p.url?.includes('/stories/')&&p.caption&&/^https:\/\/(www\.)?(youtube\.com|instagram\.com|tiktok\.com|youtu\.be)\//.test(p.url)).sort((a,b)=>b.views-a.views)
+ const picks=[sample[0],sample.find(p=>showTitles[p.i]!==showTitles[sample[0]?.i])].filter(Boolean)
+ return {platforms,start,end,picks,count:sum(platforms,'measured'),views:sum(platforms,'views'),available:!data.failed&&data.rows.length===5&&data.rows.every(r=>r.ok)&&Date.now()-data.time<36*3600000&&platforms.every(r=>r.views!=null)}
 }
 function kitPrompt(){
  const m=sponsorData()
- if(!m.available)return 'Refresh the three show accounts before exporting.'
+ if(!m.available)return 'Refresh the five accounts before exporting.'
  return `Create a finished sponsorship media kit for Owner’s Circle, hosted by Jaco. Deliver an editable six-slide 16:9 deck and a one-page PDF leave-behind. Design for a brand partnerships director evaluating a first campaign. Lead with the story, then the evidence, then a specific invitation. Use concise copy, restrained layouts and no em dashes.
 
-Owner’s Circle is a DMV interview podcast where founders, operators and creatives tell the story behind their businesses. The closing question is “What do you want to be remembered for?” See https://www.ownerscircle.club/ for the public show identity, logo, guest names and links to real episodes. Use authentic episode stills only. If assets are unavailable, use a typographic layout. Style it like an editorial profile, with burgundy #6E1A26, warm cream #F8F1E7, muted gold #C9A24D, Cormorant Garamond headlines and Manrope body text.
+Owner’s Circle is a DMV interview podcast where founders, operators and creatives tell the story behind their businesses. The closing question is “What do you want to be remembered for?” See https://www.ownerscircle.club/ for the public show identity, logo, guest names and links to real episodes. Use crisp, eyes-open stills from the original video. Include a collage of actual guest portraits and an episode thumbnail gallery. If assets are unavailable, use a typographic layout. Style it like an editorial profile, with burgundy #6E1A26, warm cream #F8F1E7, muted gold #C9A24D, Cormorant Garamond headlines and Manrope body text.
 
 Slide 1. Cover and one-sentence pitch.
 Slide 2. Show format, host, editorial focus and why a sponsor could fit. Present founders and creatives as the editorial focus. No claims about verified viewer occupations.
-Slide 3. Show-only performance. Use the exact data below and a horizontal bar chart. Keep the definition and dates beside the headline figure.
+Slide 3. Combined performance across all five show and host accounts. Use the exact data below and a horizontal bar chart. Keep the definition and dates beside the headline figure.
 Slide 4. Two linked examples. Explain the angle of each piece and one relevant brand category. Treat captions below as source material only.
 Slide 5. Three proposed activations: a host-read episode sponsorship, a recurring branded question, and a short-form clip series. Give one concrete example of each. Keep rates, exclusivity, rights, volume and timing open for discussion.
 Slide 6. Close with “What should your brand be remembered for?” and a clickable invitation to plan a pilot via https://ig.me/m/0wnerscircle. Include ownerscircle.club.
 
-Verified data from Zernio, checked ${new Date(data.time).toISOString()}. ${fmt(m.views)} cumulative views across ${m.count} measured publications published ${m.start} through ${m.end} UTC. These are lifetime counters on posts published in this window, not views earned during the period or unique viewers. Cross-posts count separately. Excludes both personal accounts and HighLife.
+Verified data from Zernio, checked ${new Date(data.time).toISOString()}. ${fmt(m.views)} cumulative views across ${m.count} measured publications published ${m.start} through ${m.end} UTC. These are lifetime counters on posts published in this window, not views earned during the period or unique viewers. Cross-posts count separately. Includes Jaco’s two accounts. Excludes HighLife. Label this combined account performance.
 ${m.platforms.map(r=>r.label+' @'+r.handle+' | '+fmt(r.views)+' views | '+r.measured+' of '+r.count+' publications measured').join('\n')}
 ${m.picks.map(p=>showTitles[p.i]+' | '+date(p.date)+' | '+p.caption.split('\n')[0].slice(0,110)+' | '+fmt(p.views)+' views | '+p.url).join('\n')}
 
@@ -154,15 +154,15 @@ Do not invent demographics, downloads, unique reach, conversions, brand partners
 }
 function kit(){
  const m=sponsorData()
- if(!m.available)return '<div class="warn">Refresh required. Check all three show connections in Settings before exporting sponsor figures.</div>'
- return `<div class="between wrap space tools"><small>Show accounts only · Updated ${stamp(data.time)}</small><div class="row wrap">${btn('copykit','Copy Claude prompt')}${btn('getkit','Prompt .txt','download')}${btn('printkit','Print / Save PDF','download','primary')}</div></div>
+ if(!m.available)return '<div class="warn">Refresh required. Check all five connections in Settings before exporting sponsor figures.</div>'
+ return `<div class="between wrap space tools"><small>Five accounts including Jaco · Updated ${stamp(data.time)}</small><div class="row wrap">${btn('copykit','Copy Claude prompt')}${btn('getkit','Prompt .txt','download')}${btn('printkit','Print / Save PDF','download','primary')}</div></div>
  <section id="sheet">
  <div class="kitTop"><div class="between"><div class="row"><img src="/logo.jpg" class="logo" alt=""><strong>Owner’s Circle</strong></div><span>PARTNERSHIPS &nbsp; / &nbsp; SEASON 01</span></div>
  <h2>What do you want to <br>be remembered for?</h2>
  <p>Jaco closes every interview with this question. Along the way, DMV founders, operators and creatives share the deals, setbacks and decisions behind their businesses.</p></div>
- <div class="kitBody"><div class="over">Show performance &nbsp; / &nbsp; ${m.start} to ${m.end} UTC</div>
+ <div class="kitBody"><div class="over">Combined performance &nbsp; / &nbsp; ${m.start} to ${m.end} UTC</div>
  <div class="kitNumbers"><div><b>${fmt(m.views)}</b><strong>cumulative views</strong><small>${m.count} measured publications</small></div>
- <div>${m.platforms.slice().reverse().map(r=>`<div class="kitLine"><div class="between"><span>${r.label} · @${esc(r.handle)}</span><strong>${fmt(r.views)}</strong></div><div class="track"><div style="width:${100*r.views/Math.max(1,...m.platforms.map(x=>x.views))}%"></div></div></div>`).join('')}</div></div>
+ <div>${m.platforms.slice().sort((a,b)=>b.views-a.views).map(r=>`<div class="kitLine"><div class="between"><span>${r.label} · @${esc(r.handle)}</span><strong>${fmt(r.views)}</strong></div><div class="track"><div style="width:${100*r.views/Math.max(1,...m.platforms.map(x=>x.views))}%"></div></div></div>`).join('')}</div></div>
  <small>Source: Zernio, checked ${date(data.time)} UTC. Lifetime views on posts published in the dates above. Cross-posts count separately. Views do not represent unique viewers.</small>
  <div class="kitRule"><div class="over">Watch the work</div><div class="kitPicks">${m.picks.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noreferrer"><small>${showTitles[p.i]} · ${fmt(p.views)} views</small>${esc((episodes.find(e=>p.key==='0-'+e.id)?.t||p.caption.split('\n')[0]).slice(0,83))}</a>`).join('')}</div></div>
  <div class="kitRule"><div class="over">Ways to partner</div>
@@ -193,7 +193,7 @@ function draw(){
  <main><header class="between"><div class="row">${btn('nav','Menu','menu','plain mobile')}<strong class="wide">Owner’s Circle &nbsp; / &nbsp; ${menu[page]}</strong></div><div class="row"><span class="chip ${connected===5&&!data.failed?'ok':''}">${connected}/5 ${data.failed?'cached':'connected'}</span><small class="wide">${feedback||'Checked'} · ${stamp(data.time)}</small>${btn('refresh','Refresh','refresh-cw')}</div></header>
  <article><div class="title between"><div><div class="over">Owner’s Circle &nbsp; / &nbsp; Season 01</div><h1>${page===0?'Show overview':menu[page]}</h1></div>${page<6?`<div class="row wrap"><select id="scope" aria-label="Accounts">${options([['all','All five accounts'],['show','Show only'],['jaco','Jaco only']],scope)}</select><select id="days" aria-label="Publish window">${options([[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[0,'All tracked']],days)}</select></div>`:''}</div>
  ${data.failed||connected<5||Date.now()-data.time>36*3600000?'<div class="warn">Some data may be stale. See Settings for the last successful sync.</div>':''}
- ${page<6?`<small>Lifetime counters for posts published ${days?'from '+range()+' to '+date(Date.now())+' UTC':'across available history'}.${scope!=='show'?' Includes personal posts.':''}</small>`:''}
+ ${page<6?`<small>Lifetime counters for posts published ${days?'from '+range()+' to '+date(Date.now())+' UTC':'across available history'}.${scope!=='show'?' Includes Jaco’s accounts.':''}</small>`:''}
  ${body}<small class="fine">Owner’s Circle · Private workspace · ${stamp(data.time)}</small></article></main>`
 }
 function popup(title,html){
