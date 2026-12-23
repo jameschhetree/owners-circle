@@ -61,7 +61,41 @@ async function sync(force=false){
  await write('inventory',out,old.etag)
  return out
 }
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js?v=20261223b"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const DAY=86400000
+function weekly(data,now=Date.now()){
+ const end=Date.parse(day(now))-((new Date(now).getUTCDay()+6)%7)*DAY
+ const start=end-7*DAY
+ const history=data.history||{},mon=history[day(start)],next=history[day(end)]
+ const median=values=>{
+  const v=values.filter(Number.isFinite).sort((a,b)=>a-b),i=Math.floor(v.length/2)
+  return v.length?(v[i]+v[Math.floor((v.length-1)/2)])/2:null
+ }
+ const accounts=data.rows.map((row,i)=>{
+  const from=mon?.followers[i],to=next?.followers[i]
+  const latest=Object.values(data.posts).filter(p=>p.i===i&&Date.parse(p.date)>=start&&Date.parse(p.date)<end)
+  const measured=latest.filter(p=>p.views!=null)
+  const clips=measured.filter(p=>p.type==='video'&&!p.url?.includes('/stories/')&&!(p.i===0&&p.duration>600))
+  const mid=median(clips.map(p=>p.views))
+  const example=p=>p?{title:p.caption.split('\n')[0].slice(0,110)||'Untitled clip',views:p.views,url:p.url,shares:p.shares,ageDays:Math.floor((data.time-Date.parse(p.date))/DAY)}:null
+  const eligible=clips.filter(p=>data.time-Date.parse(p.date)>=48*3600000).sort((a,b)=>b.views-a.views)
+  return {handle:row.handle,platform:row.platform,group:i<3?'Show':'Host',healthy:row.ok,posts:latest.length,measured:measured.length,views:measured.length?measured.reduce((n,p)=>n+p.views,0):null,followers:row.followers,followerChange:from!=null&&to!=null?to-from:null,clipCount:clips.length,median:mid,best:example(eligible[0]),review:eligible.length>=3&&eligible.at(-1).views<mid?example(eligible.at(-1)):null}
+ })
+ return {week:day(start),through:day(end-DAY),checked:new Date(data.time).toISOString(),accounts}
+}
+async function getBrief(data){
+ const current=weekly(data)
+ try{
+  const name='week-'+current.week,old=await read(name)
+  if(old.value)return {...old.value,frozen:true}
+  if(new Date().getUTCDay()===1&&data.rows.every(r=>r.ok)&&day(data.time)===day(Date.now())){
+   await write(name,current)
+   return {...current,frozen:true}
+  }
+ }catch{ return {...current,archiveError:true} }
+ return current
+}
+
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223c"><script defer src="/studio.js?v=20261223c"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -77,7 +111,12 @@ module.exports=async(req,res)=>{
   if(post&&(req.headers.origin!=='https://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json')))return reply({},403)
   if(!env.OC_SESSION_SECRET||!env.DASHBOARD_PASSWORD)return reply({error:'Login unavailable'},503)
   if(!post&&env.CRON_SECRET&&equal(req.headers.authorization,'Bearer '+env.CRON_SECRET)){
-   const report=await sync(true);return reply({time:report.time,connected:report.rows.filter(r=>r.ok).length})
+   const report=await sync(true);await getBrief(report);return reply({time:report.time,connected:report.rows.filter(r=>r.ok).length})
+  }
+  if(!post&&view==='weekly'&&env.OC_BRIEF_READER&&equal(req.headers.authorization,'Bearer '+env.OC_BRIEF_READER)){
+   const data=(await read('inventory')).value
+   if(!data)return reply({error:'Awaiting first sync'},503)
+   return reply(await getBrief(data))
   }
   const [exp,signature]=(req.headers.cookie?.match(/(?:^|; )__Host-oc=([^;]+)/)?.[1]||'').split('.')
   const signed=Number(exp)>Date.now()&&equal(signature,mac('session:'+exp+':'+env.DASHBOARD_PASSWORD))
@@ -109,6 +148,6 @@ module.exports=async(req,res)=>{
    if(!data)throw Error('First sync failed')
    data.failed=true
   }
-  reply({data,board:board.value||{records:[],tags:{}},version:board.etag||''})
+  reply({data,weekly:await getBrief(data),board:board.value||{records:[],tags:{}},version:board.etag||''})
  }catch(e){console.error('OC workspace',e.name,e.message?.startsWith('First sync')?'sync':'request');reply({error:'Could not load or save the workspace. Please retry.'},503)}
 }
