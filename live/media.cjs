@@ -50,7 +50,8 @@ async function render(name,kit){
   if(warn||await page.locator('.page').count()!==2)throw Error('Layout '+warn)
   const pdf=await page.pdf({preferCSSPageSize:true,printBackground:true})
   const cover=await page.locator('.page').first().screenshot({type:'jpeg',quality:80})
-  return {pdf:pdf.toString('base64'),cover:cover.toString('base64')}
+  const second=await page.locator('.page').nth(1).screenshot({type:'jpeg',quality:88})
+  return {pdf:pdf.toString('base64'),cover:cover.toString('base64'),second:second.toString('base64')}
  }finally{await browser.close()}
 }
 let queue=Promise.resolve()
@@ -58,7 +59,7 @@ const jobs=new Map()
 async function generate(name,kit,read,write){
  const hash=crypto.createHash('sha256').update(JSON.stringify(kit)).digest('hex'),key='media-v1-'+name
  const old=await read(key)
- if(old.value?.hash===hash)return old.value
+ if(old.value?.hash===hash&&old.value.second)return old.value
  if(!jobs.has(key+hash))jobs.set(key+hash,(async()=>{
   const task=queue.then(()=>render(name,kit))
   queue=task.catch(()=>{})

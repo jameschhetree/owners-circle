@@ -156,7 +156,7 @@ const shareURL=name=>'https://www.ownerscircle.club/'+name.toLowerCase()+'-kit'
 function kit(){
  const files='<div class="tools"><div class="over">Live kits · Since September 1, 2026</div><div class="grid two">'+['Sponsor','Guest'].map(name=>{
   const url='/api/analytics?view=kit&name='+name+'&v='+data.time
-  return `<section class="card kitFile"><a href="${url}" target="_blank" rel="noopener"><img src="${url}&cover" alt="Preview ${name} kit"></a><div><h2>${name} kit</h2><small>PDF · 2 pages · Updated from Zernio</small><p>${name==='Sponsor'?'Audience, featured clips and partnership options.':'Interview format, past guests and how to prepare.'}</p><div class="row wrap"><a class="primary" href="${shareURL(name)}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a></div><div class="row wrap" style="margin-top:10px">${btn("sharekit:"+name,"Copy public link")}<small role="status">No login needed</small></div></div></section>`
+  return `<section class="card kitFile"><a href="${shareURL(name)}" data-a="previewkit:${name}"><img src="${url}&cover" alt="Preview ${name} kit"></a><div><h2>${name} kit</h2><small>PDF · 2 pages · Updated from Zernio</small><p>${name==='Sponsor'?'Audience, featured clips and partnership options.':'Interview format, past guests and how to prepare.'}</p><div class="row wrap">${btn("previewkit:"+name,"Preview","","primary")}<a href="${shareURL(name)}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a></div><div class="row wrap" style="margin-top:10px">${btn("sharekit:"+name,"Copy public link")}<small role="status">No login needed</small></div></div></section>`
  }).join('')+'</div><small>Each PDF shows its last successful sync date. Guest charts use episode tags and caption matches.</small><h2 class="space">Live performance report</h2></div>'
 
  const m=sponsorData()
@@ -234,6 +234,12 @@ document.addEventListener('click',async e=>{
  e.preventDefault()
  const [a,k]=b.dataset.a.split(':')
  try{
+ if(a==='previewkit'){
+  const url='/api/analytics?view=kit&name='+k+'&v='+data.time
+  popup(k+' kit',`<div class="pdfPreview"><div class="row wrap"><a href="${shareURL(k)}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a>${btn('sharekit:'+k,'Copy public link')}<small role="status"></small></div>${[1,2].map(n=>' <figure><figcaption>Page '+n+' of 2</figcaption><img src="'+url+'&cover='+n+'" alt="'+k+' kit, page '+n+'"></figure>').join('')}</div>`)
+  modal.scrollTop=0
+  return
+ }
  if(a==='sharekit'){
   const url=shareURL(k)
   try{await navigator.clipboard.writeText(url);b.nextElementSibling.textContent='Link copied!'}catch{window.prompt('Copy this public link',url)}

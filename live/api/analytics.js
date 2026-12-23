@@ -38,7 +38,12 @@ async function collect(a,i,t){
  }
  throw Error()
 }
-async function sync(force=false){
+let activeSync
+function sync(force=false){
+ if(!activeSync)activeSync=collectSnapshot(force).finally(()=>{activeSync=null})
+ return activeSync
+}
+async function collectSnapshot(force=false){
  const old=await read('inventory'),t=Date.now()
  if(old.value&&t-old.value.time<(force?60000:3600000))return {...old.value,cached:true}
  const {accounts}=await z('accounts')
@@ -58,7 +63,14 @@ async function sync(force=false){
  for(const p of Object.values(posts))if(rows[p.i].ok&&p.seen===today&&p.views!=null)counts[p.key]=p.views
  history[today]={followers:rows.map(r=>r.ok?r.followers:null),counts}
  const out={time:t,rows,posts,history}
- await write('inventory',out,old.etag)
+ try{await write('inventory',out,old.etag)}catch(err){
+  // A simultaneous refresh can win the write. Never discard a fresh result.
+  const latest=await read('inventory').catch(()=>null)
+  if(latest?.value?.time>=t&&latest.value.rows.every(r=>r.ok))return latest.value
+  if(latest&&latest.value?.time===old.value?.time&&latest.etag===old.etag){
+   await put('oc-v1/inventory.json',JSON.stringify(out),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'}).catch(()=>console.warn('Snapshot cache unavailable'))
+  }
+ }
  return out
 }
 const DAY=86400000
@@ -95,7 +107,7 @@ async function getBrief(data){
  return current
 }
 
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223g"><script defer src="/studio.js?v=20261223g"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223h"><script defer src="/studio.js?v=20261223h"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -143,14 +155,16 @@ module.exports=async(req,res)=>{
    try{
     const [data,board]=await Promise.all([sync(),read('board')])
     const kit=media.build(data,board.value?.tags)
-    saved=await media.generate(name,kit,read,write)
+    saved=await media.generate(name,kit,read,async(key,value)=>put('oc-v1/'+key+'.json',JSON.stringify(value),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'}))
    }catch(err){
     console.error('Media render',String(err.message).slice(0,180))
     saved=(await read('media-v1-'+name)).value
     if(!saved)return reply({error:'Kit not available. Check the five accounts and retry.'},503)
     res.setHeader('X-Kit-Status','last-successful')
    }
-   const bytes=Buffer.from(preview?saved.cover:saved.pdf,'base64')
+   const image=url.searchParams.get('cover')==='2'?saved.second:saved.cover
+   if(preview&&!image)return reply({error:'Preview unavailable'},503)
+   const bytes=Buffer.from(preview?image:saved.pdf,'base64')
    res.setHeader('Content-Type',preview?'image/jpeg':'application/pdf')
    if(!preview)res.setHeader('Content-Disposition',(url.searchParams.has('download')?'attachment':'inline')+'; filename="Owners_Circle_'+name+'_Kit.pdf"')
    res.setHeader('Content-Length',bytes.length)
