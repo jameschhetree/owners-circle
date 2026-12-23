@@ -95,7 +95,7 @@ async function getBrief(data){
  return current
 }
 
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223f"><script defer src="/studio.js?v=20261223f"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223g"><script defer src="/studio.js?v=20261223g"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -107,7 +107,8 @@ module.exports=async(req,res)=>{
  try{
   const url=new URL(req.url,'https://www.ownerscircle.club'), view=req.query?.view||url.searchParams.get('view')||url.pathname.slice(1)
   const post=req.method==='POST'
-  if(!post&&req.method!=='GET')return reply({},405)
+  const shared=view==='guest-kit'?'Guest':view==='sponsor-kit'?'Sponsor':null
+  if(!post&&req.method!=='GET'&&!(shared&&req.method==='HEAD'))return reply({},405)
   if(post&&(req.headers.origin!=='https://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json')))return reply({},403)
   if(!env.OC_SESSION_SECRET||!env.DASHBOARD_PASSWORD)return reply({error:'Login unavailable'},503)
   if(!post&&env.CRON_SECRET&&equal(req.headers.authorization,'Bearer '+env.CRON_SECRET)){
@@ -133,11 +134,10 @@ module.exports=async(req,res)=>{
    const until=t+(remember?2592000000:43200000);cookie(until+'.'+mac('session:'+until+':'+env.DASHBOARD_PASSWORD),remember);return reply({ok:true})
   }
   if(post&&body.action==='logout'){cookie('');return reply({ok:true})}
-  if(!signed)return reply({error:'Sign in required'},401)
-  if(!post&&view==='kit'){
-   const name=url.searchParams.get('name')
+  if(!post&&(shared||(signed&&view==='kit'))){
+   const name=shared||url.searchParams.get('name')
    if(!['Guest','Sponsor'].includes(name))return reply({},404)
-   const preview=url.searchParams.has('cover')
+   const preview=!shared&&url.searchParams.has('cover')
    const media=require('../media.cjs')
    let saved
    try{
@@ -153,8 +153,10 @@ module.exports=async(req,res)=>{
    const bytes=Buffer.from(preview?saved.cover:saved.pdf,'base64')
    res.setHeader('Content-Type',preview?'image/jpeg':'application/pdf')
    if(!preview)res.setHeader('Content-Disposition',(url.searchParams.has('download')?'attachment':'inline')+'; filename="Owners_Circle_'+name+'_Kit.pdf"')
-   return res.end(bytes)
+   res.setHeader('Content-Length',bytes.length)
+   return res.end(req.method==='HEAD'?undefined:bytes)
   }
+  if(!signed)return reply({error:'Sign in required'},401)
   if(post&&body.action==='save'){
    const b=body.board
    if(!b||!Array.isArray(b.records)||!b.tags||typeof b.tags!=='object'||JSON.stringify(b).length>500000)return reply({error:'Invalid workspace data'},400)
