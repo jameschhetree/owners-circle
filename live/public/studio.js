@@ -48,19 +48,22 @@ function chart(){
 }
 function overview(){
  const rows=data.rows.filter((_,i)=>scopeOK(i)),views=sum(posts,'views'),actions=sum(posts,'actions')
+ const publishedEpisodes=posts.filter(p=>p.type==='Episode').length
+ const totalEpisodes=all.filter(p=>p.type==='Episode').length
+ const episodeLabel=scope==='jaco'?'Personal accounts only':publishedEpisodes+' full episode'+(publishedEpisodes===1?'':'s')+(days?' in '+days+' days · '+totalEpisodes+' total':' all time')
  const breakdown=data.rows.map((r,i)=>({...r,i,n:sum(posts.filter(p=>p.i===i),'views')})).filter(r=>scopeOK(r.i)).sort((a,b)=>b.n-a.n)
  const h=Object.keys(data.history).sort().filter(d=>d>=range()),start=data.history[h[0]],end=data.history[h.at(-1)],both=all.filter(p=>start?.counts[p.key]!=null&&end?.counts[p.key]!=null),ids=data.rows.map((_,i)=>i).filter(scopeOK)
  const delta=h.length>1?both.reduce((n,p)=>n+end.counts[p.key]-start.counts[p.key],0):null
  const growth=h.length>1&&ids.every(i=>end.followers[i]!=null&&start.followers[i]!=null)?ids.reduce((n,i)=>n+end.followers[i]-start.followers[i],0):null
- return `<div class="grid">${stat('Views',fmt(views),fmt(posts.filter(p=>p.views!=null).length)+' measured publications','eye',true)}${stat('Followers',fmt(sum(rows,'followers')),growth==null?'Current · includes subscribers':fmt(growth)+' since '+h[0],'users')}${stat('Published',fmt(posts.length),posts.filter(p=>p.type==='Clip').length+' clips · '+posts.filter(p=>p.type==='Episode').length+' full episodes','clapperboard')}${stat('Engagement',pct(actions,views),fmt(actions)+' interactions / views','heart')}</div>
+ return `<div class="grid">${stat('Views',fmt(views),fmt(posts.filter(p=>p.views!=null).length)+' measured publications','eye',true)}${stat('Followers',fmt(sum(rows,'followers')),growth==null?'Current · includes subscribers':fmt(growth)+' since '+h[0],'users')}${stat('Published',fmt(posts.length),posts.filter(p=>p.type==='Clip').length+' clips<br>'+episodeLabel,'clapperboard')}${stat('Engagement',pct(actions,views),fmt(actions)+' interactions / views','heart')}</div>
  <div class="grid split">${chart()}<div class="card"><h2>Account mix</h2>${breakdown.map(r=>`<div style="margin-top:13px"><div class="between"><small>@${esc(r.handle)}</small><strong>${fmt(r.n)}</strong></div><div class="track"><div style="width:${100*r.n/(views||1)}%;background:${r.i<3?'var(--wine)':'var(--gold)'}"></div></div></div>`).join('')}</div></div>
  <div class="card"><div class="between"><h2>Top publications</h2>${btn('page:3','All content','chevron-right','plain')}</div>${clips([...posts].sort((a,b)=>b.views-a.views),5)}</div>
  <div class="grid two"><div class="card"><h2>Observed view change</h2><b class="money">${fmt(delta)}</b><p>${delta==null?'A second daily reading is needed. Tracking began '+h[0]+'.':h[0]+' to '+h.at(-1)+' · '+both.length+' publications measured on both dates, including older posts.'}</p></div><div class="card"><h2>Production queue</h2>${board.records.filter(r=>r.kind==='Tasks'&&r.status!=='Done').slice(0,4).map(record).join('')||'<p>No open tasks.</p>'}${btn('new:Tasks','Add task','plus')}</div></div>`
 }
 function episodesView(){
- return '<div class="grid two">'+episodes.map((e,i)=>{
- const list=posts.filter(p=>p.ep==8-i)
- return `<button class="card ep" data-a="episode:${8-i}"><img src="https://i.ytimg.com/vi/${e.id}/mqdefault.jpg" alt=""><div><span class="over">${e.n} · ${e.d}</span><h2>${e.g}</h2><small>${fmt(sum(list,'views'))} views · ${list.length} posts</small></div></button>`}).join('')+'</div><p>Episode links use YouTube IDs, episode numbers and guest names. Review suggested matches in Content.</p>'
+ return '<p class="space"><strong>'+episodes.length+' full episodes in the YouTube catalog.</strong> Views and publication counts below follow your filters.</p><div class="grid two">'+episodes.map((e,i)=>{
+ const list=posts.filter(p=>p.ep==8-i), original=data.posts['0-'+e.id]
+ return `<button class="card ep" data-a="episode:${8-i}"><img src="https://i.ytimg.com/vi/${e.id}/mqdefault.jpg" alt=""><div><span class="over">${e.n} · ${e.d}</span><h2>${e.g}</h2><small>${original?'YouTube · '+date(original.date):'YouTube'}</small><small>${fmt(sum(list,'views'))} views · ${list.length} posts</small></div></button>`}).join('')+'</div><p>Episode links use YouTube IDs, episode numbers and guest names. Review suggested matches in Content.</p>'
 }
 function guests(){
  const list=posts.filter(p=>p.type==='Clip'),base=median(list.map(p=>p.views))
