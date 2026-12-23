@@ -153,9 +153,14 @@ ${m.picks.map(p=>showTitles[p.i]+' | '+date(p.date)+' | '+p.caption.split('\n')[
 Do not invent demographics, downloads, unique reach, conversions, brand partners, pricing or guaranteed results. Do not use the historical 129K estimate. Never include private dashboard links. Check the math, proofread, and inspect every page for overflow before delivering.`
 }
 function kit(){
+ const files='<div class="tools"><div class="over">December 23, 2026 · Since launch</div><div class="grid two">'+['Sponsor','Guest'].map(name=>{
+  const url='/api/analytics?view=kit&name='+name
+  return `<section class="card kitFile"><a href="${url}" target="_blank" rel="noopener"><img src="${url}&cover" alt="Preview ${name} kit"></a><div><h2>${name} kit</h2><small>PDF · 2 pages</small><p>${name==='Sponsor'?'Audience, featured clips and partnership options.':'Interview format, past guests and how to prepare.'}</p><div class="row wrap"><a class="primary" href="${url}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a></div></div></section>`
+ }).join('')+'</div><h2>Live performance report</h2></div>'
+
  const m=sponsorData()
- if(!m.available)return '<div class="warn">Refresh required. Check all five connections in Settings before exporting sponsor figures.</div>'
- return `<div class="between wrap space tools"><small>Five accounts including Jaco · Updated ${stamp(data.time)}</small><div class="row wrap">${btn('copykit','Copy Claude prompt')}${btn('getkit','Prompt .txt','download')}${btn('printkit','Print / Save PDF','download','primary')}</div></div>
+ if(!m.available)return files+'<div class="warn">Refresh required. Check all five connections in Settings before exporting sponsor figures.</div>'
+ return files+`<div class="between wrap space tools"><small>Five accounts including Jaco · Updated ${stamp(data.time)}</small><div class="row wrap">${btn('copykit','Copy Claude prompt')}${btn('getkit','Prompt .txt','download')}${btn('printkit','Print / Save PDF','download','primary')}</div></div>
  <section id="sheet">
  <div class="kitTop"><div class="between"><div class="row"><img src="/logo.jpg" class="logo" alt=""><strong>Owner’s Circle</strong></div><span>PARTNERSHIPS &nbsp; / &nbsp; SEASON 01</span></div>
  <h2>What do you want to <br>be remembered for?</h2>

@@ -95,7 +95,7 @@ async function getBrief(data){
  return current
 }
 
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223d"><script defer src="/studio.js?v=20261223d"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223e"><script defer src="/studio.js?v=20261223e"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -134,6 +134,15 @@ module.exports=async(req,res)=>{
   }
   if(post&&body.action==='logout'){cookie('');return reply({ok:true})}
   if(!signed)return reply({error:'Sign in required'},401)
+  if(!post&&view==='kit'){
+   const name=url.searchParams.get('name')
+   if(!['Guest','Sponsor'].includes(name))return reply({},404)
+   const preview=url.searchParams.has('cover')
+   const bytes=await require('fs').promises.readFile(require('path').join(process.cwd(),'kits',name+(preview?'.jpg':'.pdf')))
+   res.setHeader('Content-Type',preview?'image/jpeg':'application/pdf')
+   if(!preview)res.setHeader('Content-Disposition',(url.searchParams.has('download')?'attachment':'inline')+'; filename="Owners_Circle_'+name+'_Kit.pdf"')
+   return res.end(bytes)
+  }
   if(post&&body.action==='save'){
    const b=body.board
    if(!b||!Array.isArray(b.records)||!b.tags||typeof b.tags!=='object'||JSON.stringify(b).length>500000)return reply({error:'Invalid workspace data'},400)
