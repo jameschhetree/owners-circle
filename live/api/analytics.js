@@ -95,7 +95,7 @@ async function getBrief(data){
  return current
 }
 
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223e"><script defer src="/studio.js?v=20261223e"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223f"><script defer src="/studio.js?v=20261223f"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -138,7 +138,19 @@ module.exports=async(req,res)=>{
    const name=url.searchParams.get('name')
    if(!['Guest','Sponsor'].includes(name))return reply({},404)
    const preview=url.searchParams.has('cover')
-   const bytes=await require('fs').promises.readFile(require('path').join(process.cwd(),'kits',name+(preview?'.jpg':'.pdf')))
+   const media=require('../media.cjs')
+   let saved
+   try{
+    const [data,board]=await Promise.all([sync(),read('board')])
+    const kit=media.build(data,board.value?.tags)
+    saved=await media.generate(name,kit,read,write)
+   }catch(err){
+    console.error('Media render',String(err.message).slice(0,180))
+    saved=(await read('media-v1-'+name)).value
+    if(!saved)return reply({error:'Kit not available. Check the five accounts and retry.'},503)
+    res.setHeader('X-Kit-Status','last-successful')
+   }
+   const bytes=Buffer.from(preview?saved.cover:saved.pdf,'base64')
    res.setHeader('Content-Type',preview?'image/jpeg':'application/pdf')
    if(!preview)res.setHeader('Content-Disposition',(url.searchParams.has('download')?'attachment':'inline')+'; filename="Owners_Circle_'+name+'_Kit.pdf"')
    return res.end(bytes)

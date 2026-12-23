@@ -153,10 +153,10 @@ ${m.picks.map(p=>showTitles[p.i]+' | '+date(p.date)+' | '+p.caption.split('\n')[
 Do not invent demographics, downloads, unique reach, conversions, brand partners, pricing or guaranteed results. Do not use the historical 129K estimate. Never include private dashboard links. Check the math, proofread, and inspect every page for overflow before delivering.`
 }
 function kit(){
- const files='<div class="tools"><div class="over">December 23, 2026 · Since launch</div><div class="grid two">'+['Sponsor','Guest'].map(name=>{
-  const url='/api/analytics?view=kit&name='+name
-  return `<section class="card kitFile"><a href="${url}" target="_blank" rel="noopener"><img src="${url}&cover" alt="Preview ${name} kit"></a><div><h2>${name} kit</h2><small>PDF · 2 pages</small><p>${name==='Sponsor'?'Audience, featured clips and partnership options.':'Interview format, past guests and how to prepare.'}</p><div class="row wrap"><a class="primary" href="${url}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a></div></div></section>`
- }).join('')+'</div><h2>Live performance report</h2></div>'
+ const files='<div class="tools"><div class="over">Live kits · Since September 1, 2026</div><div class="grid two">'+['Sponsor','Guest'].map(name=>{
+  const url='/api/analytics?view=kit&name='+name+'&v='+data.time
+  return `<section class="card kitFile"><a href="${url}" target="_blank" rel="noopener"><img src="${url}&cover" alt="Preview ${name} kit"></a><div><h2>${name} kit</h2><small>PDF · 2 pages · Updated from Zernio</small><p>${name==='Sponsor'?'Audience, featured clips and partnership options.':'Interview format, past guests and how to prepare.'}</p><div class="row wrap"><a class="primary" href="${url}" target="_blank" rel="noopener">Open PDF</a><a href="${url}&download" download>Download</a></div></div></section>`
+ }).join('')+'</div><small>Each PDF shows its last successful sync date. Guest charts use episode tags and caption matches.</small><h2 class="space">Live performance report</h2></div>'
 
  const m=sponsorData()
  if(!m.available)return files+'<div class="warn">Refresh required. Check all five connections in Settings before exporting sponsor figures.</div>'
