@@ -1,82 +1,117 @@
-const { timingSafeEqual, createHash } = require('node:crypto')
-const pages = [
-  ['youtube','ownerscircletalk'], ['tiktok','owners.circle'], ['instagram','0wnerscircle'],
-  ['tiktok','jacolaflare'], ['instagram','jaco.iv']
-]
-const digest = s => createHash('sha256').update(s).digest()
-const fmt = n => n == null ? '—' : n.toLocaleString('en-US')
-async function read(path) {
-  const res = await fetch('https://zernio.com/api/v1/' + path, {
-    headers: {Authorization:'Bearer ' + process.env.ZERNIO_API_KEY},
-    redirect:'error', signal:AbortSignal.timeout(12000)
-  })
-  if (!res.ok) throw Error('Unavailable')
-  return res.json()
+const {get,put}=require('@vercel/blob')
+const crypto=require('node:crypto')
+const env=process.env
+const pages=[['youtube','ownerscircletalk'],['tiktok','owners.circle'],['instagram','0wnerscircle'],['tiktok','jacolaflare'],['instagram','jaco.iv']]
+const day=t=>new Date(t).toISOString().slice(0,10)
+const mac=s=>crypto.createHmac('sha256',env.OC_SESSION_SECRET).update(s).digest('hex')
+const equal=(a,b)=>crypto.timingSafeEqual(Buffer.from(mac(String(a))),Buffer.from(mac(String(b))))
+const storage={access:'private',useCache:false}
+async function read(name){
+ const r=await get('oc-v1/'+name+'.json',storage)
+ return r?{value:await new Response(r.stream).json(),etag:r.blob.etag}:{value:null}
 }
-async function metrics(account, range) {
-  const id = account._id || account.id
-  if (!id) throw Error()
-  let posts = 0, views = 0, missing = 0
-  const seen = new Set()
-  for (let page = 1; page <= 20; page++) {
-    const data = await read('analytics?' + new URLSearchParams({...range,accountId:id,page,limit:50}))
-    if (data.hasAnalyticsAccess === false || !Array.isArray(data.posts) || !data.pagination) throw Error()
-    for (const post of data.posts) {
-      const item = post.platforms.find(p => (p.accountId?._id || p.accountId) === id && p.platform === account.platform)
-      if (!item || post.status !== 'published' || seen.has(post._id)) continue
-      seen.add(post._id)
-      posts++
-      if (Number.isFinite(item.analytics?.views)) views += item.analytics.views
-      else missing++
-    }
-    if (page >= data.pagination.pages) {
-      if (data.posts.length && !posts) throw Error()
-      return {posts, views:missing ? null : views}
-    }
+async function write(name,value,etag){
+ return put('oc-v1/'+name+'.json',JSON.stringify(value),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
+}
+async function z(path){
+ const r=await fetch('https://zernio.com/api/v1/'+path,{headers:{Authorization:'Bearer '+env.ZERNIO_API_KEY},signal:AbortSignal.timeout(22000),redirect:'error'})
+ if(!r.ok)throw Error('Service '+r.status)
+ return r.json()
+}
+const number=x=>Number.isFinite(x)?x:null
+async function collect(a,i,t){
+ const id=a._id||a.id, posts={}
+ if(!id)throw Error()
+ for(let page=1;page<=100;page++){
+  const data=await z('analytics?'+new URLSearchParams({fromDate:day(t-364*86400000),toDate:day(t),accountId:id,page,limit:50}))
+  if(data.hasAnalyticsAccess===false||!data.pagination||!Array.isArray(data.posts))throw Error()
+  for(const post of data.posts){
+   const p=post.platforms.find(p=>(p.accountId?._id||p.accountId)===id&&p.platform===a.platform)
+   if(!p||post.status!=='published'||!post.publishedAt)continue
+   const m=p.analytics||{}, key=i+'-'+(p.platformPostId||post._id)
+   posts[key]={key,i,date:post.publishedAt,url:p.platformPostUrl||post.platformPostUrl,caption:(post.content||'').slice(0,850),type:post.mediaType,views:number(m.views),likes:number(m.likes),comments:number(m.comments),shares:number(m.shares),saves:number(m.saves),duration:number(m.videoDurationSeconds),watch:number(m.igReelsVideoViewTotalTime),avg:number(m.igReelsAvgWatchTime),completion:number(m.completionRate),updated:m.lastUpdated,seen:day(t)}
   }
-  throw Error()
-}
-let cached
-async function report() {
-  if (cached && Date.now() - cached.time < 300000) return cached
-  const time = Date.now()
-  const day = t => new Date(t).toISOString().slice(0,10)
-  const range = {fromDate:day(time-29*86400000),toDate:day(time)}
-  const {accounts} = await read('accounts')
-  const rows = await Promise.all(pages.map(async ([platform,handle]) => {
-    const row = {platform,handle}
-    const matches = accounts.filter(a => a.platform === platform && a.username?.replace(/^@/,'').toLowerCase() === handle && a.isActive === true)
-    if (matches.length !== 1) return {...row,state:matches.length ? 'Check connection' : 'Pending'}
-    const a = matches[0]
-    if (Number.isFinite(a.followersCount)) row.followers = a.followersCount
-    try {return {...row,...await metrics(a,range),state:'Connected'}}
-    catch {return {...row,state:'Stats unavailable'}}
-  }))
-  return cached = {rows,time,...range}
-}
-function render({rows,fromDate,toDate,time}) {
-  const table = (title, group) => `<h2>${title}</h2><table><thead><tr><th>Account</th><th>Followers</th><th>Posts</th><th>Views</th></tr></thead><tbody>${group.map(r=>`<tr><td>@${r.handle}<small>${r.platform} · ${r.state}</small></td><td>${fmt(r.followers)}</td><td>${fmt(r.posts)}</td><td>${fmt(r.views)}</td></tr>`).join('')}</tbody></table>`
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner’s Circle | Social analytics</title>
-<style>body{background:#151312;color:#fff7e7;font:16px system-ui;margin:6vh auto;padding:0 4%;max-width:850px}h1{font:clamp(38px,7vw,74px) Georgia;margin:16px 0}h2{margin:44px 0 12px;font:28px Georgia}b{color:#f89784;letter-spacing:.15em}p,small,th{color:#c5bcb2;font-weight:400}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:16px 0;border-bottom:1px solid #49423d}small{display:block;margin-top:5px}td:first-child,th:first-child{text-align:left}p{line-height:1.6;font-size:14px}@media(max-width:540px){table{font-size:12px}small{max-width:128px}}</style>
-<b>OWNER’S CIRCLE</b><h1>Social analytics</h1><p>${fromDate} to ${toDate} · 30 days, UTC</p>
-${table('The show',rows.slice(0,3))}${table('Jaco',rows.slice(3))}
-<p>Views are cumulative for posts published in this window. Followers include YouTube subscribers. Jaco’s accounts include personal posts. A dash means data is unavailable.</p><p>Zernio · Checked ${new Date(time).toUTCString()}</p></html>`
-}
-module.exports = async (req,res) => {
-  res.setHeader('Cache-Control','private, no-store')
-  res.setHeader('X-Robots-Tag','noindex, nofollow')
-  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
-  const password = process.env.DASHBOARD_PASSWORD
-  const expected = 'Basic ' + Buffer.from('owner:' + password).toString('base64')
-  if (!password || !timingSafeEqual(digest(expected),digest(req.headers.authorization || ''))) {
-    res.setHeader('WWW-Authenticate','Basic realm="Owners Circle", charset="UTF-8"')
-    res.statusCode = 401
-    return res.end('Sign in required')
+  if(page>=data.pagination.pages){
+   if(!Object.keys(posts).length)throw Error()
+   return posts
   }
-  if (req.method !== 'GET') {res.statusCode=405; return res.end()}
-  try {
-    const html = render(await report())
-    res.setHeader('Content-Type','text/html; charset=utf-8')
-    res.end(html)
-  } catch {res.statusCode=503; res.end('Zernio unavailable. Try again shortly.')}
+ }
+ throw Error()
+}
+async function sync(force=false){
+ const old=await read('inventory'),t=Date.now()
+ if(old.value&&t-old.value.time<(force?60000:3600000))return {...old.value,cached:true}
+ const {accounts}=await z('accounts')
+ const posts=old.value?.posts||{},history=old.value?.history||{},today=day(t)
+ const rows=await Promise.all(pages.map(async ([platform,handle],i)=>{
+  const prior=old.value?.rows[i],row={...prior,platform,handle,ok:false}
+  const matches=accounts.filter(a=>a.isActive===true&&a.platform===platform&&a.username?.replace(/^@/,'').toLowerCase()===handle)
+  if(matches.length!==1)return {...row,error:'Check connection'}
+  try{
+   const batch=await collect(matches[0],i,t)
+   Object.assign(posts,batch)
+   return {platform,handle,ok:true,followers:number(matches[0].followersCount),time:t,count:Object.keys(batch).length}
+  }catch{return {...row,error:'Sync failed'}}
+ }))
+ if(!rows.some(r=>r.ok))throw Error('No account returned data')
+ const counts={}
+ for(const p of Object.values(posts))if(rows[p.i].ok&&p.seen===today&&p.views!=null)counts[p.key]=p.views
+ history[today]={followers:rows.map(r=>r.ok?r.followers:null),counts}
+ const out={time:t,rows,posts,history}
+ await write('inventory',out,old.etag)
+ return out
+}
+const attempts=new Map()
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+module.exports=async(req,res)=>{
+ res.setHeader('Cache-Control','private, no-store')
+ res.setHeader('X-Robots-Tag','noindex, nofollow')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+ const reply=(data,status=200)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data))}
+ const go=url=>{res.statusCode=303;res.setHeader('Location',url);res.end()}
+ const html=login=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(shell(login))}
+ const cookie=v=>res.setHeader('Set-Cookie','__Host-oc='+v+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(v?43200:0))
+ try{
+  const url=new URL(req.url,'https://www.ownerscircle.club'), view=req.query?.view||url.searchParams.get('view')||url.pathname.slice(1)
+  const post=req.method==='POST'
+  if(!post&&req.method!=='GET')return reply({},405)
+  if(post&&(req.headers.origin!=='https://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json')))return reply({},403)
+  if(!env.OC_SESSION_SECRET||!env.DASHBOARD_PASSWORD)return reply({error:'Login unavailable'},503)
+  if(!post&&env.CRON_SECRET&&equal(req.headers.authorization,'Bearer '+env.CRON_SECRET)){
+   const report=await sync(true);return reply({time:report.time,connected:report.rows.filter(r=>r.ok).length})
+  }
+  const [exp,signature]=(req.headers.cookie?.match(/(?:^|; )__Host-oc=([^;]+)/)?.[1]||'').split('.')
+  const signed=Number(exp)>Date.now()&&equal(signature,mac('session:'+exp+':'+env.DASHBOARD_PASSWORD))
+  if(!post&&view==='login')return signed?go('/dashboard'):html(true)
+  if(!post&&view==='dashboard')return signed?html(false):go('/login')
+  const body=post?req.body:{}
+  if(post&&body.action==='login'){
+   const ip=req.headers['x-real-ip']||req.socket.remoteAddress,t=Date.now()
+   for(const [k,v] of attempts)if(v.until<t)attempts.delete(k)
+   const a=attempts.get(ip)||{n:0,until:t+600000}
+   if(a.n>=8)return reply({error:'Try again in ten minutes.'},429)
+   if(body.username!=='admin'||typeof body.password!=='string'||!equal(body.password,env.DASHBOARD_PASSWORD)){
+    a.n++;attempts.set(ip,a);return reply({error:'Check your username and password.'},401)
+   }
+   attempts.delete(ip)
+   const until=t+43200000;cookie(until+'.'+mac('session:'+until+':'+env.DASHBOARD_PASSWORD));return reply({ok:true})
+  }
+  if(post&&body.action==='logout'){cookie('');return reply({ok:true})}
+  if(!signed)return reply({error:'Sign in required'},401)
+  if(post&&body.action==='save'){
+   const b=body.board
+   if(!b||!Array.isArray(b.records)||!b.tags||typeof b.tags!=='object'||JSON.stringify(b).length>500000)return reply({error:'Invalid workspace data'},400)
+   const old=await read('board')
+   if((old.etag||'')!==body.version)return reply({error:'Coast or Jaco changed this workspace. Reload before saving.'},409)
+   const r=await write('board',b,old.etag);return reply({version:r.etag})
+  }
+  const board=await read('board')
+  let data
+  try{data=await sync(post&&body.action==='refresh')}catch{
+   data=(await read('inventory')).value
+   if(!data)throw Error('First sync failed')
+   data.failed=true
+  }
+  reply({data,board:board.value||{records:[],tags:{}},version:board.etag||''})
+ }catch(e){console.error('OC workspace',e.name,e.message?.startsWith('First sync')?'sync':'request');reply({error:'Could not load or save the workspace. Please retry.'},503)}
 }

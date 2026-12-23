@@ -1,0 +1,209 @@
+const episodes=[{"n":"Ep. 08","g":"Riz Tha Great","t":"Building DMVWholesale Dept, Losing 100+ Pounds & GTA Stories","d":"47:01","id":"TbPTeoAuCu0","s":"Riz Tha Great on building DMVWholesale Dept, losing more than 100 pounds, and his GTA stories."},{"n":"Ep. 07","g":"Jaco","t":"Behind the Business Mask: Jaco on His Immigrant Mindset, Entrepreneurship & AI","d":"32:38","id":"EwMJ1-6F_CA","s":"Jaco on growing up in a village, how his immigrant experience shaped his approach to business, and where AI fits in."},{"n":"Ep. 06","g":"Champ Powell","t":"Building Brands, Athlete Management & Creating Opportunities","d":"56:37","id":"5YnRv_YfU5E","s":"The Imperial Sports Agency founder on athlete branding, relationships and opening doors in sports and entertainment."},{"n":"Ep. 05","g":"Jodieous","t":"From Hooks to Hits: The Discipline Behind Making Music","d":"58:31","id":"pwChjt8ecOY","s":"An artist, songwriter and producer on developing a sound, creative discipline and turning ideas into finished records."},{"n":"Ep. 04","g":"Eclectic","t":"Your Network Can Change Everything","d":"1:28:09","id":"c0nzVO9jPK8","s":"The co-founders of DC's young-entrepreneur community on why who you know shapes what you build."},{"n":"Ep. 03","g":"G. Pack","t":"Betting on Yourself & Building Your Own Lane","d":"1:10:19","id":"1qZTEoDdIg0","s":"A Baltimore portrait artist on turning a craft into a business on his own terms."},{"n":"Ep. 02","g":"LaShonda DeVaughn","t":"Can AI Replace Authors? The Business of Writing & Publishing","d":"50:40","id":"TxRIcqLHmy4","s":"An author and founder of LSDV Productions on the economics of self-publishing and what AI means for writers."},{"n":"Ep. 01","g":"Boss Beez","t":"Leadership, Building Community, and Entrepreneurship","d":"1:15:07","id":"ampuBdNQ2Ao","s":"Where it started: leading people, building community and what entrepreneurship really takes."}],icons={"layout-dashboard":" <svg class=\"lucide lucide-layout-dashboard\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> </svg> ","clapperboard":" <svg class=\"lucide lucide-clapperboard\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m12.296 3.464 3.02 3.956\" /> <path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\" /> <path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /> <path d=\"m6.18 5.276 3.1 3.899\" /> </svg> ","users":" <svg class=\"lucide lucide-users\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> </svg> ","panels-top-left":" <svg class=\"lucide lucide-panels-top-left\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M9 21V9\" /> </svg> ","chart-no-axes-combined":" <svg class=\"lucide lucide-chart-no-axes-combined\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 16v5\" /> <path d=\"M16 14.639V21\" /> <path d=\"M20 10.656V21\" /> <path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\" /> <path d=\"M4 18.463V21\" /> <path d=\"M8 14.656V21\" /> </svg> ","sparkles":" <svg class=\"lucide lucide-sparkles\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" /> </svg> ","handshake":" <svg class=\"lucide lucide-handshake\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /> <path d=\"m21 3 1 11h-2\" /> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /> <path d=\"M3 4h8\" /> </svg> ","wallet":" <svg class=\"lucide lucide-wallet\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" /> </svg> ","settings":" <svg class=\"lucide lucide-settings\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> </svg> ","log-out":" <svg class=\"lucide lucide-log-out\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /> </svg> ","menu":" <svg class=\"lucide lucide-menu\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" /> </svg> ","refresh-cw":" <svg class=\"lucide lucide-refresh-cw\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" /> </svg> ","eye":" <svg class=\"lucide lucide-eye\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> </svg> ","heart":" <svg class=\"lucide lucide-heart\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> </svg> ","radio":" <svg class=\"lucide lucide-radio\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\" /> <path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\" /> <path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\" /> <path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> </svg> ","arrow-up-right":" <svg class=\"lucide lucide-arrow-up-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" /> </svg> ","x":" <svg class=\"lucide lucide-x\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /> </svg> ","download":" <svg class=\"lucide lucide-download\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" /> </svg> ","plus":" <svg class=\"lucide lucide-plus\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 12h14\" /> <path d=\"M12 5v14\" /> </svg> ","pencil":" <svg class=\"lucide lucide-pencil\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /> </svg> ","trash-2":" <svg class=\"lucide lucide-trash-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /> </svg> ","calendar-days":" <svg class=\"lucide lucide-calendar-days\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" /> </svg> ","check":" <svg class=\"lucide lucide-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 6 9 17l-5-5\" /> </svg> ","list-checks":" <svg class=\"lucide lucide-list-checks\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> </svg> ","play":" <svg class=\"lucide lucide-play\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /> </svg> ","circle-check":" <svg class=\"lucide lucide-circle-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" /> </svg> ","chevron-right":" <svg class=\"lucide lucide-chevron-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m9 18 6-6-6-6\" /> </svg> ","search":" <svg class=\"lucide lucide-search\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" /> </svg> "};
+const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal')
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const icon=n=>icons[n]||'',brand=`<div class="brand"><img src="/logo.jpg" alt=""><div>Owner’s Circle<small>PRODUCER STUDIO</small></div></div>`
+async function api(body){
+ const r=await fetch('/api/analytics',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(r.status===401&&body?.action!=='login')location.replace('/login')
+ const out=await r.json()
+ if(!r.ok)throw Error(out.error||'Request failed')
+ return out
+}
+const menu=['Overview','Episodes','Guests','Content','Intelligence','AI Analyst','Tasks','Sponsorships','Revenue','Settings'],glyphs=['layout-dashboard','clapperboard','users','panels-top-left','chart-no-axes-combined','sparkles','list-checks','handshake','wallet','settings']
+let data,board,version,posts=[],all=[],page=0,days=30,scope='all',filter='',sort='views',channel='',episode='',feedback=''
+const fmt=n=>n==null||!Number.isFinite(n)?'—':Math.round(n).toLocaleString('en-US'),pct=(a,b)=>b&&a!=null?(100*a/b).toFixed(2)+'%':'—',money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})
+const sum=(list,k)=>list.reduce((n,p)=>n+(Number(p[k])||0),0),avg=(list,k)=>{let a=list.filter(p=>p[k]!=null);return a.length?sum(a,k)/a.length:null},median=a=>{a=a.filter(n=>n!=null).sort((x,y)=>x-y);return a.length?(a[Math.floor(a.length/2)]+a[Math.ceil(a.length/2)-1])/2:null}
+const date=t=>new Date(t).toISOString().slice(0,10),stamp=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'—',day=86400000
+const btn=(a,t,i='',cls='')=>`<button class="${cls}" data-a="${esc(a)}">${icon(i)}${esc(t)}</button>`
+const options=(items,val)=>items.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(val)?'selected':''}>${esc(n)}</option>`).join('')
+const stat=(label,n,sub,i,hero=false)=>`<div class="card stat ${hero?'hero':''}"><div class="between">${label}${icon(i)}</div><b>${n}</b><small>${sub}</small></div>`
+const table=(headers,rows)=>rows.length?`<div class="table"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`:'<div class="empty">No matching records in this selection.</div>'
+const account=p=>data.rows[p.i],name=p=>account(p).platform+' · @'+account(p).handle
+const episodeOpts=episodes.map((e,i)=>[8-i,e.n+' · '+e.g]),epName=n=>episodes[8-Number(n)]?.g||'Unassigned'
+const groups=(list,fn)=>Object.entries(Object.groupBy(list,fn)),range=()=>days?date(Date.now()-(days-1)*day):'0000',scopeOK=i=>scope==='all'||(scope==='show'?i<3:i>=3)
+const link=p=>/^https:\/\/(?:[\w.-]+\.)?(?:youtube\.com|youtu\.be|instagram\.com|tiktok\.com)\//i.test(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noreferrer">Open post ${icon('arrow-up-right')}</a>`:'No link'
+function enrich(p){
+ const title=p.caption.trim().split('\n')[0]||'Untitled '+(p.type||'post'),full=episodes.find(e=>p.key==='0-'+e.id)
+ const match=p.caption.match(/\bep(?:isode)?[. #]*0?([1-8])\b/i)
+ const found=episodes.filter(e=>p.caption.toLowerCase().includes(e.g.toLowerCase()))
+ const guess=full||episodes[8-Number(match?.[1])]||(found.length===1?found[0]:null)
+ const tag=board.tags[p.key]||{}
+ const ep=tag.ep??(guess?8-episodes.indexOf(guess):0)
+ const type=tag.type||(full?'Episode':p.url?.includes('/stories/')?'Story':p.type==='video'?'Clip':'Post')
+ const hook=tag.hook||(/^(who|what|why|when|how|where|is|are|do|can|would)\b/i.test(title)||title.includes('?')?'Question':/\d|\$/.test(title)?'Number':'Statement')
+ const topic=tag.topic||([['AI',/\b(ai|chatgpt)\b/i],['Money',/\$|money|profit|revenue/i],['Brand',/brand|marketing/i],['Community',/network|community|dmv/i],['Leadership',/leader|team|hiring/i]].find(x=>x[1].test(p.caption))?.[0]||'Other')
+ const d7=Object.entries(data.history).find(([d,h])=>Date.parse(d)-Date.parse(date(p.date))===7*day&&h.counts[p.key]!=null)?.[1].counts[p.key]
+ return {...p,ep,type,title,topic,hook,d7,tagged:!!tag.ep,actions:sum([p],'likes')+(p.comments||0)+(p.shares||0)+(p.saves||0)}
+}
+function clips(list,limit=10){
+ return table(['Publication','Episode','Views','Likes','Comments','Shares','Saves','Engagement',''],list.slice(0,limit).map(p=>[`<button class="plain clip" style="text-align:left" data-a="post:${esc(p.key)}">${esc(p.title.slice(0,80))}<small>${esc(name(p))} · ${date(p.date)} · ${esc(p.type)}</small></button>`,esc(epName(p.ep)),fmt(p.views),fmt(p.likes),fmt(p.comments),fmt(p.shares),fmt(p.saves),pct(p.actions,p.views),link(p)]))
+}
+function chart(){
+ const first=days?Date.parse(range()):Math.min(...posts.map(p=>Date.parse(date(p.date))),Date.parse(date(Date.now())))
+ const len=Math.round((Date.parse(date(Date.now()))-first)/day)+1,step=Math.max(1,Math.ceil(len/31))
+ let vals=[]
+ for(let j=0;j<len;j+=step){let a=date(first+j*day),b=date(first+(j+step)*day),v=sum(posts.filter(p=>date(p.date)>=a&&date(p.date)<b),'views');vals.push([a,v])}
+ const max=Math.max(1,...vals.map(x=>x[1]))
+ return `<div class="card"><h2>Views by publish date</h2><small>Lifetime views grouped by ${step===1?'day':step+'-day period'} · Peak ${fmt(max)}</small><div class="chart">${vals.map(([d,v])=>`<button class="bar" aria-label="${d} · ${fmt(v)}" style="height:${Math.max(1,100*v/max)}%"></button>`).join('')}</div><div class="between"><small>${date(first)}</small><small>${date(Date.now())}</small></div></div>`
+}
+function overview(){
+ const rows=data.rows.filter((_,i)=>scopeOK(i)),views=sum(posts,'views'),actions=sum(posts,'actions')
+ const breakdown=data.rows.map((r,i)=>({...r,i,n:sum(posts.filter(p=>p.i===i),'views')})).filter(r=>scopeOK(r.i)).sort((a,b)=>b.n-a.n)
+ const h=Object.keys(data.history).sort().filter(d=>d>=range()),start=data.history[h[0]],end=data.history[h.at(-1)],both=all.filter(p=>start?.counts[p.key]!=null&&end?.counts[p.key]!=null),ids=data.rows.map((_,i)=>i).filter(scopeOK)
+ const delta=h.length>1?both.reduce((n,p)=>n+end.counts[p.key]-start.counts[p.key],0):null
+ const growth=h.length>1&&ids.every(i=>end.followers[i]!=null&&start.followers[i]!=null)?ids.reduce((n,i)=>n+end.followers[i]-start.followers[i],0):null
+ return `<div class="grid">${stat('Views',fmt(views),fmt(posts.filter(p=>p.views!=null).length)+' measured publications','eye',true)}${stat('Followers',fmt(sum(rows,'followers')),growth==null?'Current · includes subscribers':fmt(growth)+' since '+h[0],'users')}${stat('Published',fmt(posts.length),posts.filter(p=>p.type==='Clip').length+' clips · '+posts.filter(p=>p.type==='Episode').length+' full episodes','clapperboard')}${stat('Engagement',pct(actions,views),fmt(actions)+' interactions / views','heart')}</div>
+ <div class="grid split">${chart()}<div class="card"><h2>Account mix</h2>${breakdown.map(r=>`<div style="margin-top:13px"><div class="between"><small>@${esc(r.handle)}</small><strong>${fmt(r.n)}</strong></div><div class="track"><div style="width:${100*r.n/(views||1)}%;background:${r.i<3?'var(--wine)':'var(--gold)'}"></div></div></div>`).join('')}</div></div>
+ <div class="card"><div class="between"><h2>Top publications</h2>${btn('page:3','All content','chevron-right','plain')}</div>${clips([...posts].sort((a,b)=>b.views-a.views),5)}</div>
+ <div class="grid two"><div class="card"><h2>Observed view change</h2><b class="money">${fmt(delta)}</b><p>${delta==null?'A second daily reading is needed. Tracking began '+h[0]+'.':h[0]+' to '+h.at(-1)+' · '+both.length+' publications measured on both dates, including older posts.'}</p></div><div class="card"><h2>Production queue</h2>${board.records.filter(r=>r.kind==='Tasks'&&r.status!=='Done').slice(0,4).map(record).join('')||'<p>No open tasks.</p>'}${btn('new:Tasks','Add task','plus')}</div></div>`
+}
+function episodesView(){
+ return '<div class="grid two">'+episodes.map((e,i)=>{
+ const list=posts.filter(p=>p.ep==8-i)
+ return `<button class="card ep" data-a="episode:${8-i}"><img src="https://i.ytimg.com/vi/${e.id}/mqdefault.jpg" alt=""><div><span class="over">${e.n} · ${e.d}</span><h2>${e.g}</h2><small>${fmt(sum(list,'views'))} views · ${list.length} posts</small></div></button>`}).join('')+'</div><p>Episode links use YouTube IDs, episode numbers and guest names. Review suggested matches in Content.</p>'
+}
+function guests(){
+ const list=posts.filter(p=>p.type==='Clip'),base=median(list.map(p=>p.views))
+ return '<div class="card"><h2>Guest leaderboard</h2><p>Ranked by median lifetime clip views. Baseline is the median across all selected clips.</p>'+table(['Guest','Clips','Median','vs. baseline','Day 7 median','Share rate','Save rate','Completion','Opportunities'],episodes.map((e,i)=>{
+ let a=list.filter(p=>p.ep==8-i),m=median(a.map(p=>p.views)),v=sum(a,'views')
+ return {m,row:[btn('episode:'+(8-i),e.g,'','plain'),a.length,fmt(m),base&&m!=null?(m/base).toFixed(2)+'×':'—',fmt(median(a.map(p=>p.d7))),pct(sum(a,'shares'),v),pct(sum(a,'saves'),v),pct(avg(a.filter(p=>account(p).platform==='tiktok'&&p.completion>0),'completion'),1),board.records.filter(r=>r.kind==='Sponsorships'&&r.ep==8-i).length]}
+ }).sort((a,b)=>(b.m??-1)-(a.m??-1)).map(x=>x.row))+'<p class="fine">Day 7 uses snapshots on the seventh UTC calendar day after publication. Completion uses positive TikTok readings only. Small samples and differing post ages affect rankings.</p></div>'
+}
+const filtered=()=>posts.filter(p=>(!channel||p.i===+channel)&&(!episode||episode==p.ep)&&[p.caption,p.topic,p.hook,p.type,epName(p.ep)].join(' ').toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>sort==='date'?b.date.localeCompare(a.date):b[sort]-a[sort])
+function content(){
+ const ep=episodes[8-Number(episode)]
+ return `${ep?`<div class="card hero space"><div class="over" style="color:#e1bb7c">${ep.n} · ${ep.d}</div><h2>${ep.g}</h2><p>${esc(ep.t)}</p><a href="https://youtube.com/watch?v=${ep.id}" target="_blank" rel="noreferrer">Watch episode</a> · ${fmt(sum(filtered(),'views'))} views across ${filtered().length} publications</div>`:''}
+ <div class="card"><div class="row wrap"><input id="search" class="grow" placeholder="Search captions or tags" value="${esc(filter)}"><select id="channel" aria-label="Account">${options([['','All accounts'],...data.rows.map((r,i)=>[i,'@'+r.handle])],channel)}</select><select id="episode" aria-label="Episode">${options([['','All episodes'],[0,'Unassigned'],...episodeOpts],episode)}</select><select id="sort" aria-label="Sort by">${options(['views','date','shares','likes','comments','saves'].map(k=>[k,'By '+k]),sort)}</select>${btn('export','CSV','download')}</div><p class="fine">Select a title to review the episode, hook, topic and format.</p><div id="results">${clips(filtered(),Infinity)}</div></div>`
+}
+function intelligence(){
+ const a=posts.filter(p=>p.type==='Clip'),w=posts.filter(p=>p.watch>0)
+ return `<div class="grid">${stat('Avg. clip views',fmt(avg(a,'views')),a.length+' clips','eye',true)}${stat('Avg. episode views',fmt(avg(posts.filter(p=>p.type==='Episode'),'views')),'Full episodes','play')}${stat('Watch time',w.length?(sum(w,'watch')/3600000).toFixed(1)+' h':'—',w.length+' posts reporting time','radio')}${stat('Shares & saves',fmt(sum(a,'shares')+sum(a,'saves')),'Clips only','heart')}</div><div class="grid two">${['hook','topic','type','platform'].map(key=>`<div class="card"><h2>${({hook:'Opening lines',topic:'Topics',type:'Formats',platform:'Platforms'})[key]}</h2>${table(['Group','Posts','Median views','Shares','Saves'],groups(['hook','topic'].includes(key)?a:posts,p=>key==='platform'?account(p).platform:p[key]).map(([k,v])=>[esc(k),v.length,median(v.map(p=>p.views)),fmt(sum(v,'shares')),fmt(sum(v,'saves'))]).sort((a,b)=>b[2]-a[2]).map(r=>[r[0],r[1],fmt(r[2]),...r.slice(3)]))}</div>`).join('')}</div><p>Hooks and topics use caption patterns until you edit them. Watch time includes only positive reported milliseconds. Platform coverage varies.</p>`
+}
+function analyst(){
+ return `<div class="card"><h2>Ask about the show</h2><p>Search the selected publications by guest, platform or topic. Rank by views, comments, shares or saves.</p><form id="ask" class="row wrap"><input name="q" required class="grow" placeholder="Which Instagram clips got the most shares?" maxlength="220"><button class="primary">Analyze</button></form><div class="row wrap space">${['Top clips by views','Most saved Instagram clips','Top AI clips','Sponsor summary'].map(q=>btn('ask:'+q,q)).join('')}</div><div id="answer"></div></div>`
+}
+async function analyze(q){
+ const dest=$('#answer'),s=q.toLowerCase()
+ const platform=['instagram','youtube','tiktok'].find(k=>s.includes(k))
+ const guest=episodes.find(e=>s.includes(e.g.toLowerCase())||s.includes(e.g.split(' ')[0].toLowerCase()))
+ const metric=/shar/.test(s)?'shares':/sav/.test(s)?'saves':/comment/.test(s)?'comments':/like/.test(s)?'likes':'views'
+ const terms=s.match(/\b(ai|money|brand|community|leadership|entrepreneurship|marketing|business|networking|music|real estate|fitness)\b/g)||[]
+ const a=posts.filter(p=>(!platform||account(p).platform===platform)&&(!guest||epName(p.ep)===guest.g)&&(!/clips?/.test(s)||p.type==='Clip')&&terms.every(t=>(p.topic+' '+p.caption).toLowerCase().includes(t))).sort((a,b)=>b[metric]-a[metric])
+ const summary=`${days?range():'Earliest available'} through ${date(Date.now())} · ${scope==='all'?'Show and personal accounts':scope==='show'?'Show only':'Jaco only'}. ${a.length} publications, ${fmt(sum(a,'views'))} lifetime views, ${fmt(sum(a,'shares'))} shares and ${fmt(sum(a,'saves'))} saves. Median views per post: ${fmt(median(a.map(p=>p.views)))}.`
+ dest.innerHTML=`<div class="card hero"><h2>${s.includes('sponsor')?'Sponsor summary':'Ranked by '+metric}</h2><p>${summary}</p></div><p id="model">Using local filters and calculations. On-device AI commentary requires an available browser model.</p>${clips(a,5)}`
+ if(!a.length||!window.LanguageModel)return
+ let session
+ try{
+ if(await LanguageModel.availability()!=='available')return
+ session=await LanguageModel.create()
+ const facts=a.slice(0,5).map(p=>[p.type,account(p).platform,p.views,p.shares,p.saves])
+ const result=await session.prompt('Answer briefly using only these aggregates and rows (format,platform,views,shares,saves). Flag unavailable evidence. Do not infer causality. '+summary+' '+JSON.stringify(facts)+' Question: '+q)
+ dest.querySelector('#model').textContent='On-device analysis · '+result
+ }catch{}finally{session?.destroy()}
+}
+const stages={Tasks:['To do','In progress','Waiting','Done'],Sponsorships:['Prospect','Contacted','Negotiating','Signed','Delivered','Lost'],Revenue:['Invoiced','Received','Expense']}
+function record(r){
+ return `<div class="item between"><div><strong>${esc(r.title)}</strong><small>${esc([r.owner,r.status,r.date].filter(Boolean).join(' · '))}</small></div>${btn('edit:'+r.id,'Edit','pencil','plain')}</div>`
+}
+function business(kind){
+ const list=board.records.filter(r=>r.kind===kind).sort((a,b)=>a.date.localeCompare(b.date))
+ const by=status=>sum(list.filter(r=>status.includes(r.status)),'amount')
+ const stats=kind==='Revenue'?[['Received',by(['Received'])],['Invoiced',by(['Invoiced'])],['Expenses',by(['Expense'])],['Net cash',by(['Received'])-by(['Expense'])]]:kind==='Sponsorships'?[['Open pipeline',by(stages[kind].slice(0,3))],['Contracted',by(['Signed','Delivered'])]]:[]
+ return `<div class="grid ${stats.length===2?'two':''}">${stats.map(([label,n],i)=>stat(label,money(n),'All records · USD','wallet',!i)).join('')}</div><div class="card"><div class="between wrap"><h2>${kind==='Revenue'?'Cash ledger':kind==='Tasks'?'Production queue':'Partnership pipeline'}</h2>${btn('new:'+kind,'Add '+({Tasks:'task',Revenue:'entry',Sponsorships:'sponsor'})[kind],'plus','primary')}</div><p>${kind==='Sponsorships'?'Track commitments and deliverables here. Record payments separately in Revenue.':kind==='Tasks'?'Shared between Jaco and Coast, ordered by due date.':'Enter payments and costs manually. Mark an invoice received when paid.'}</p>
+ ${table(['Name','Episode','Status',kind==='Revenue'?'Date':'Due','Owner',...(kind==='Tasks'?[]:['USD']),''],list.map(r=>[`<strong>${esc(r.title)}</strong><small class="clip note">${esc(r.notes)}</small>`,r.ep?esc(epName(r.ep)):'—',`<span class="chip">${esc(r.status)}</span>`,esc(r.date||'—'),esc(r.owner),...(kind==='Tasks'?[]:[money(Number(r.amount))]),btn('edit:'+r.id,'Edit','pencil','plain')]))}</div>`
+}
+function settings(){
+ return `<div class="card"><h2>Zernio connections</h2><p>Daily sync at 10:15 UTC. Manual refresh rechecks the provider after a one-minute cooldown.</p>${table(['Account','Platform','Followers','Imported','Last successful check','Status'],data.rows.map(r=>['@'+esc(r.handle),esc(r.platform),fmt(r.followers),fmt(r.count),stamp(r.time),`<span class="chip ${r.ok?'ok':''}">${r.ok?'Connected':esc(r.error)}</span>`]))}</div>
+ <div class="card space"><h2>Coverage &amp; history</h2><p>${Object.keys(data.history).length} daily readings since ${Object.keys(data.history).sort()[0]}. Latest provider measurement: ${stamp(Object.values(data.posts).map(p=>p.updated).filter(Boolean).sort().at(-1))}.</p><p>Discovery covers up to 365 days. Previously captured publications remain in the inventory. ${Object.values(data.posts).filter(p=>p.seen!==date(data.time)).length} publications were retained from earlier readings. The same clip posted to different accounts counts once per publication. Views do not represent unique people.</p><p>Followers include subscribers and may overlap. Engagement adds available likes, comments, shares and saves, divided by views. Missing platform metrics can understate comparisons.</p>${btn('history','Download daily readings','download')}</div>`
+}
+function draw(){
+ all=Object.values(data.posts).filter(p=>scopeOK(p.i)).map(enrich)
+ posts=all.filter(p=>date(p.date)>=range())
+ const connected=data.rows.filter(r=>r.ok).length
+ const body=[overview,episodesView,guests,content,intelligence,analyst,()=>business('Tasks'),()=>business('Sponsorships'),()=>business('Revenue'),settings][page]()
+ app.innerHTML=`<aside>${brand}<div class="profile"><span class="avatar">JC</span><div>Jaco &amp; Coast<small>Shared workspace</small></div>${btn('close','','x','mobile plain')}</div><nav>${menu.map((n,i)=>((({0:'Performance',4:'Insights',6:'Operations',9:'Workspace'})[i])?'<span class="over">'+({0:'Performance',4:'Insights',6:'Operations',9:'Workspace'})[i]+'</span>':'')+btn('page:'+i,n,glyphs[i],page===i?'active':'')).join('')}</nav>${btn('logout','Sign out','log-out')}</aside>
+ <main><header class="between"><div class="row">${btn('nav','Menu','menu','plain mobile')}<strong class="wide">Owner’s Circle &nbsp; / &nbsp; ${menu[page]}</strong></div><div class="row"><span class="chip ${connected===5&&!data.failed?'ok':''}">${connected}/5 ${data.failed?'cached':'connected'}</span><small class="wide">${feedback||'Checked'} · ${stamp(data.time)}</small>${btn('refresh','Refresh','refresh-cw')}</div></header>
+ <article><div class="title between"><div><div class="over">Owner’s Circle &nbsp; / &nbsp; Season 01</div><h1>${page===0?'Show overview':menu[page]}</h1></div>${page<6?`<div class="row wrap"><select id="scope" aria-label="Accounts">${options([['all','All five accounts'],['show','Show only'],['jaco','Jaco only']],scope)}</select><select id="days" aria-label="Publish window">${options([[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[0,'All tracked']],days)}</select></div>`:''}</div>
+ ${data.failed||connected<5||Date.now()-data.time>36*3600000?'<div class="warn">Some data may be stale. See Settings for the last successful sync.</div>':''}
+ ${page<6?`<small>Lifetime counters for posts published ${days?'from '+range()+' to '+date(Date.now())+' UTC':'across available history'}.${scope!=='show'?' Includes personal posts.':''}</small>`:''}
+ ${body}<small class="fine">Owner’s Circle · Private workspace · ${stamp(data.time)}</small></article></main>`
+}
+function popup(title,html){
+ modal.innerHTML=`<div class="between"><h2>${esc(title)}</h2>${btn('cancel','Close','x','plain')}</div>${html}<p class="err" role="alert"></p>`
+ modal.showModal()
+}
+const input=(title,k,v='',attrs='')=>`<label>${title}<input name="${k}" value="${esc(v)}" ${attrs}></label>`
+const select=(title,k,list,val)=>`<label>${title}<select name="${k}">${options(list.map(n=>Array.isArray(n)?n:[n,n]),val)}</select></label>`
+function edit(kind,r={}){
+ popup(r.id?'Edit record':kind,`<form id="record" data-kind="${kind}" data-id="${esc(r.id)}">${input(kind==='Tasks'?'Task':'Name', 'title',r.title,'required maxlength="120"')}${select('Status','status',stages[kind],r.status)}${kind!=='Tasks'?input('Amount (USD)','amount',r.amount,'type="number" min="0" max="100000000" step=".01" required'):''}${input(kind==='Revenue'?'Date':'Due date','date',r.date,'type="date"')}${select('Owner','owner',['Jaco','Coast'],r.owner)}${select('Episode','ep',[['','None'],...episodeOpts],r.ep)}<label>${kind==='Sponsorships'?'Contact, placements & deliverables':'Notes'}<textarea name="notes" maxlength="2000">${esc(r.notes)}</textarea></label><div class="between"><button class="primary">Save</button>${r.id?'<button type="button" data-a="delete:'+esc(r.id)+'">Delete</button>':''}</div></form>`)
+}
+function postDetail(p){
+ popup(p.title.slice(0,95),`<p>${esc(name(p))} · ${date(p.date)} · ${link(p)}</p><p class="note">${esc(p.caption)}</p><small>${fmt(p.views)} views · ${fmt(p.d7)} day 7 · ${p.avg>0?(p.avg/1000).toFixed(1)+'s average watch':'Watch time unavailable'} · Measured ${stamp(p.updated)}</small><form id="tag" data-id="${esc(p.key)}">${select('Episode'+(p.tagged?'':' · suggested'),'ep',[[0,'Unassigned'],...episodeOpts],p.ep)}${select('Format','type',['Clip','Episode','Post','Story'],p.type)}${input('Opening line style','hook',p.hook,'required maxlength="50"')}${input('Topic','topic',p.topic,'required maxlength="50"')}<button class="primary">Save tags</button></form>`)
+}
+async function save(next){
+ const result=await api({action:'save',board:next,version})
+ board=next;version=result.version;modal.close();draw()
+}
+function download(body,file){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function load(refresh){
+ const r=await api(refresh?{action:'refresh'}:null)
+ data=r.data;board=r.board;version=r.version;feedback=refresh?(data.cached?'Cached':'Refreshed'):''
+ draw()
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]')
+ if(!b)return
+ e.preventDefault()
+ const [a,k]=b.dataset.a.split(':')
+ try{
+ if(a==='nav'||a==='close')$('aside').classList.toggle('open')
+ if(a==='page'||a==='episode'){
+ page=a==='page'?+k:3;episode=a==='episode'?k:'';channel='';filter='';draw();scrollTo(0,0)
+ }
+ if(a==='cancel')modal.close()
+ if(a==='post')postDetail(posts.find(p=>p.key===k))
+ if(a==='new')edit(k)
+ if(a==='edit'){const r=board.records.find(x=>x.id===k);edit(r.kind,r)}
+ if(a==='delete'&&confirm('Delete this record?'))await save({...board,records:board.records.filter(r=>r.id!==k)})
+ if(a==='refresh'){b.disabled=true;b.textContent='Syncing…';await load(true)}
+ if(a==='logout'){await api({action:'logout'});location.replace('/login')}
+ if(a==='ask'){$('#ask input').value=k;await analyze(k)}
+ if(a==='history')download(JSON.stringify(data.history),'oc-daily.json')
+ if(a==='export'){
+ const cols=['date','account','url','title','episode','type','topic','hook','views','likes','comments','shares','saves','updated']
+ download([cols,...filtered().map(p=>cols.map(k=>k==='episode'?epName(p.ep):k==='account'?name(p):p[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\n'),'oc-publications.csv')
+ }
+ }catch(err){if(modal.open)modal.querySelector('.err').textContent=err.message;else alert(err.message);if(a==='refresh'){b.disabled=false;b.textContent='Refresh'}}
+})
+document.addEventListener('change',e=>{
+ const el=e.target
+ if(el.id==='days')days=+el.value
+ else if(el.id==='scope'){scope=el.value;channel=''}
+ else if(el.id==='channel')channel=el.value
+ else if(el.id==='sort')sort=el.value
+ else if(el.id==='episode')episode=el.value
+ else return
+ draw()
+})
+document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;$('#results').innerHTML=clips(filtered(),Infinity)}})
+document.addEventListener('submit',async e=>{
+ e.preventDefault()
+ const f=e.target,obj=Object.fromEntries(new FormData(f)),id=f.dataset.id
+ const b=f.querySelector('button');b.disabled=true
+ try{
+ if(f.id==='sign'){await api({...obj,action:'login'});location.replace('/dashboard')}
+ if(f.id==='ask')await analyze(obj.q)
+ if(f.id==='tag')await save({...board,tags:{...board.tags,[id]:obj}})
+ if(f.id==='record')await save({...board,records:[...board.records.filter(x=>x.id!==id),{...obj,kind:f.dataset.kind,id:id||crypto.randomUUID()}]})
+ }catch(err){(modal.open?modal.querySelector('.err'):$('.err')).textContent=err.message}
+ finally{b.disabled=false}
+})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+if(document.body.id==='login'){
+ app.innerHTML=`<form id="sign">${brand}<h1>Welcome back</h1><p>Sign in to the producer workspace.</p>${input('Username','username','','autocomplete="username" required')}${input('Password','password','','type="password" autocomplete="current-password" required')}<div class="err" role="alert"></div><button class="primary">Sign in ${icon('chevron-right')}</button><small class="center"><a href="/">Back to Owner’s Circle</a></small></form>`
+}else{
+ app.innerHTML='<div class="card center" style="margin:15vh auto;max-width:420px"><h2>Owner’s Circle</h2><p>Loading the latest readings…</p></div>'
+ load(false).catch(()=>{app.innerHTML='<div class="card center">Workspace unavailable. <a href="/dashboard">Retry</a></div>'})
+}
