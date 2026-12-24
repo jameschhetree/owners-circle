@@ -13,17 +13,18 @@ async function read(name){
 async function write(name,value,etag){
  return put('oc-v1/'+name+'.json',JSON.stringify(value),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
 }
-async function z(path){
- const r=await fetch('https://zernio.com/api/v1/'+path,{headers:{Authorization:'Bearer '+env.ZERNIO_API_KEY},signal:AbortSignal.timeout(22000),redirect:'error'})
+async function z(path,signal){
+ const timeout=AbortSignal.timeout(22000)
+ const r=await fetch('https://zernio.com/api/v1/'+path,{headers:{Authorization:'Bearer '+env.ZERNIO_API_KEY},signal:signal?AbortSignal.any([signal,timeout]):timeout,redirect:'error'})
  if(!r.ok)throw Error('Service '+r.status)
  return r.json()
 }
 const number=x=>Number.isFinite(x)?x:null
-async function collect(a,i,t){
+async function collect(a,i,t,signal){
  const id=a._id||a.id, posts={}
  if(!id)throw Error()
  for(let page=1;page<=100;page++){
-  const data=await z('analytics?'+new URLSearchParams({fromDate:day(t-364*86400000),toDate:day(t),accountId:id,page,limit:50}))
+  const data=await z('analytics?'+new URLSearchParams({fromDate:day(t-364*86400000),toDate:day(t),accountId:id,page,limit:50}),signal)
   if(data.hasAnalyticsAccess===false||!data.pagination||!Array.isArray(data.posts))throw Error()
   for(const post of data.posts){
    const p=post.platforms.find(p=>(p.accountId?._id||p.accountId)===id&&p.platform===a.platform)
@@ -46,14 +47,15 @@ function sync(force=false){
 async function collectSnapshot(force=false){
  const old=await read('inventory'),t=Date.now()
  if(old.value&&t-old.value.time<(force?60000:3600000))return {...old.value,cached:true}
- const {accounts}=await z('accounts')
+ const signal=AbortSignal.timeout(32000)
+ const {accounts}=await z('accounts',signal)
  const posts=old.value?.posts||{},history=old.value?.history||{},today=day(t)
  const rows=await Promise.all(pages.map(async ([platform,handle],i)=>{
   const prior=old.value?.rows[i],row={...prior,platform,handle,ok:false}
   const matches=accounts.filter(a=>a.isActive===true&&a.platform===platform&&a.username?.replace(/^@/,'').toLowerCase()===handle)
   if(matches.length!==1)return {...row,error:'Check connection'}
   try{
-   const batch=await collect(matches[0],i,t)
+   const batch=await collect(matches[0],i,t,signal)
    Object.assign(posts,batch)
    return {platform,handle,ok:true,followers:number(matches[0].followersCount),time:t,count:Object.keys(batch).length}
   }catch{return {...row,error:'Sync failed'}}
@@ -107,7 +109,7 @@ async function getBrief(data){
  return current
 }
 
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261223h"><script defer src="/studio.js?v=20261223h"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261224a"><script defer src="/studio.js?v=20261224a"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')

@@ -2,15 +2,31 @@ const episodes=[{"n":"Ep. 08","g":"Riz Tha Great","t":"Building DMVWholesale Dep
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=n=>icons[n]||'',brand=`<div class="brand"><img src="/logo.jpg" alt=""><div>Owner’s Circle<small>PRODUCER STUDIO</small></div></div>`
-async function api(body){
- const r=await fetch('/api/analytics',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
- if(r.status===401&&body?.action!=='login')location.replace('/login')
- const out=await r.json()
- if(!r.ok)throw Error(out.error||'Request failed')
- return out
+async function api(body,onRetry){
+ const retryable=!body||body.action==='refresh'
+ for(let attempt=0;attempt<(retryable?2:1);attempt++){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000)
+  let response
+  try{
+   response=await fetch('/api/analytics',{...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),cache:'no-store',signal:controller.signal})
+   if(response.status===401&&body?.action!=='login'){
+    location.replace('/login')
+    const err=Error('Your session expired. Please sign in again.');err.sessionExpired=true;throw err
+   }
+   const out=await response.json()
+   if(!response.ok)throw Error(out.error||'The server is temporarily unavailable.')
+   return out
+  }catch(err){
+   if(err.sessionExpired)throw err
+   const interrupted=!response||[408,429,500,502,503,504].includes(response.status)||err.name==='SyntaxError'||err.name==='AbortError'
+   if(retryable&&attempt===0&&interrupted){onRetry?.();await new Promise(resolve=>setTimeout(resolve,1000));continue}
+   if(retryable&&interrupted)throw Error('Refresh could not connect. Your existing stats are still shown. Try again when your connection is available.')
+   throw err
+  }finally{clearTimeout(timer)}
+ }
 }
 const menu=['Overview','Episodes','Guests','Content','Intelligence','AI Analyst','Tasks','Sponsorships','Revenue','Settings','Weekly brief','Media kit'],glyphs=['layout-dashboard','clapperboard','users','panels-top-left','chart-no-axes-combined','sparkles','list-checks','handshake','wallet','settings','calendar-days','download']
-let data,board,version,posts=[],all=[],page=0,days=30,scope='all',filter='',sort='views',channel='',episode='',feedback=''
+let data,board,version,posts=[],all=[],page=0,days=30,scope='all',filter='',sort='views',channel='',episode='',feedback='',refreshNotice=''
 const fmt=n=>n==null||!Number.isFinite(n)?'—':Math.round(n).toLocaleString('en-US'),pct=(a,b)=>b&&a!=null?(100*a/b).toFixed(2)+'%':'—',money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})
 const sum=(list,k)=>list.reduce((n,p)=>n+(Number(p[k])||0),0),avg=(list,k)=>{let a=list.filter(p=>p[k]!=null);return a.length?sum(a,k)/a.length:null},median=a=>{a=a.filter(n=>n!=null).sort((x,y)=>x-y);return a.length?(a[Math.floor(a.length/2)]+a[Math.ceil(a.length/2)-1])/2:null}
 const date=t=>new Date(t).toISOString().slice(0,10),stamp=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'—',day=86400000
@@ -198,6 +214,7 @@ function draw(){
  app.innerHTML=`<aside>${brand}<div class="profile"><span class="avatar">JC</span><div>Jaco &amp; Coast<small>Shared workspace</small></div>${btn('close','','x','mobile plain')}</div><nav>${menu.map((n,i)=>((({0:'Performance',4:'Insights',6:'Operations',9:'Workspace',10:'Reports'})[i])?'<span class="over">'+({0:'Performance',4:'Insights',6:'Operations',9:'Workspace',10:'Reports'})[i]+'</span>':'')+btn('page:'+i,n,glyphs[i],page===i?'active':'')).join('')}</nav>${btn('logout','Sign out','log-out')}</aside>
  <main><header class="between"><div class="row">${btn('nav','Menu','menu','plain mobile')}<strong class="wide">Owner’s Circle &nbsp; / &nbsp; ${menu[page]}</strong></div><div class="row"><span class="chip ${connected===5&&!data.failed?'ok':''}">${connected}/5 ${data.failed?'cached':'connected'}</span><small class="wide">${feedback||'Checked'} · ${stamp(data.time)}</small>${btn('refresh','Refresh','refresh-cw')}</div></header>
  <article><div class="title between"><div><div class="over">Owner’s Circle &nbsp; / &nbsp; Season 01</div><h1>${page===0?'Show overview':menu[page]}</h1></div>${page<6?`<div class="row wrap"><select id="scope" aria-label="Accounts">${options([['all','All five accounts'],['show','Show only'],['jaco','Jaco only']],scope)}</select><select id="days" aria-label="Publish window">${options([[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[0,'All tracked']],days)}</select></div>`:''}</div>
+ ${refreshNotice?'<div class="warn" role="status">'+esc(refreshNotice)+'</div>':''}
  ${data.failed||connected<5||Date.now()-data.time>36*3600000?'<div class="warn">Some data may be stale. See Settings for the last successful sync.</div>':''}
  ${page<6?`<small>Lifetime counters for posts published ${days?'from '+range()+' to '+date(Date.now())+' UTC':'across available history'}.${scope!=='show'?' Includes Jaco’s accounts.':''}</small>`:''}
  ${body}<small class="fine">Owner’s Circle · Private workspace · ${stamp(data.time)}</small></article></main>`
@@ -222,10 +239,11 @@ function download(body,file){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function load(refresh){
- const r=await api(refresh?{action:'refresh'}:null)
+ const r=await api(refresh?{action:'refresh'}:null,()=>{const button=$('[data-a=refresh]');if(button)button.textContent='Retrying…'})
  weeklyReport=r.weekly
  if(!data)page=location.hash==='#weekly'?10:location.hash==='#media-kit'?11:0
- data=r.data;board=r.board;version=r.version;feedback=refresh?(data.cached?'Cached':'Refreshed'):''
+ data=r.data;board=r.board;version=r.version;feedback=refresh?(data.failed?'Last saved':data.cached?'Cached':'Refreshed'):''
+ refreshNotice=data.failed?'Zernio did not finish refreshing. Showing the last saved stats. You can try Refresh again.':''
  draw()
 }
 document.addEventListener('click',async e=>{
@@ -265,7 +283,7 @@ document.addEventListener('click',async e=>{
  const cols=['date','account','url','title','episode','type','topic','hook','views','likes','comments','shares','saves','updated']
  download([cols,...filtered().map(p=>cols.map(k=>k==='episode'?epName(p.ep):k==='account'?name(p):p[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\n'),'oc-publications.csv')
  }
- }catch(err){if(modal.open)modal.querySelector('.err').textContent=err.message;else alert(err.message);if(a==='refresh'){b.disabled=false;b.textContent='Refresh'}}
+ }catch(err){if(err.sessionExpired)return;if(a==='refresh'){refreshNotice=err.message;draw()}else if(modal.open)modal.querySelector('.err').textContent=err.message;else alert(err.message)}
 })
 document.addEventListener('change',e=>{
  const el=e.target
