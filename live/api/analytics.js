@@ -1,14 +1,18 @@
 const {get,put}=require('@vercel/blob')
 const crypto=require('node:crypto')
 const env=process.env
-const pages=[['youtube','ownerscircletalk'],['tiktok','owners.circle'],['instagram','0wnerscircle'],['tiktok','jacolaflare'],['instagram','jaco.iv']]
+const pages=[['youtube','ownerscircletalk'],['tiktok','owners.circle'],['instagram','owners.circle'],['tiktok','jacolaflare'],['instagram','jaco.iv']]
 const day=t=>new Date(t).toISOString().slice(0,10)
 const mac=s=>crypto.createHmac('sha256',env.OC_SESSION_SECRET).update(s).digest('hex')
 const equal=(a,b)=>crypto.timingSafeEqual(Buffer.from(mac(String(a))),Buffer.from(mac(String(b))))
 const storage={access:'private',useCache:false}
 async function read(name){
  const r=await get('oc-v1/'+name+'.json',storage)
- return r?{value:await new Response(r.stream).json(),etag:r.blob.etag}:{value:null}
+ if(!r)return {value:null}
+ const value=await new Response(r.stream).json()
+ if(name==='inventory'&&value.rows?.[2]?.platform==='instagram'&&value.rows[2].handle==='0wnerscircle')value.rows[2].handle='owners.circle'
+ if(name.startsWith('week-'))for(const account of value.accounts||[])if(account.platform==='instagram'&&account.handle==='0wnerscircle')account.handle='owners.circle'
+ return {value,etag:r.blob.etag}
 }
 async function write(name,value,etag){
  return put('oc-v1/'+name+'.json',JSON.stringify(value),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
@@ -52,12 +56,12 @@ async function collectSnapshot(force=false){
  const posts=old.value?.posts||{},history=old.value?.history||{},today=day(t)
  const rows=await Promise.all(pages.map(async ([platform,handle],i)=>{
   const prior=old.value?.rows[i],row={...prior,platform,handle,ok:false}
-  const matches=accounts.filter(a=>a.isActive===true&&a.platform===platform&&a.username?.replace(/^@/,'').toLowerCase()===handle)
+  const matches=accounts.filter(a=>a.isActive===true&&a.platform===platform&&(prior?.accountId?(a._id||a.id)===prior.accountId:[handle,...(i===2?['0wnerscircle']:[])].includes(a.username?.replace(/^@/,'').toLowerCase())))
   if(matches.length!==1)return {...row,error:'Check connection'}
   try{
    const batch=await collect(matches[0],i,t,signal)
    Object.assign(posts,batch)
-   return {platform,handle,ok:true,followers:number(matches[0].followersCount),time:t,count:Object.keys(batch).length}
+   return {platform,handle,accountId:matches[0]._id||matches[0].id,ok:true,followers:number(matches[0].followersCount),time:t,count:Object.keys(batch).length}
   }catch{return {...row,error:'Sync failed'}}
  }))
  if(!rows.some(r=>r.ok))throw Error('No account returned data')
@@ -109,40 +113,7 @@ async function getBrief(data){
  return current
 }
 
-const outreachStages=['Identified','Contacted','Replied','Scheduled','Recorded','Passed']
-const outreachChannels=['Email','Instagram DM','LinkedIn','SMS/Phone','In-person']
-const outreachTouchStatus=['Planned','Sent','Replied','Skipped']
-const outreachOwners=['Jaco','Coast']
-const clip=(s,n)=>String(s??'').slice(0,n)
-const dayOK=s=>!s||/^\d{4}-\d{2}-\d{2}$/.test(s)
-function blankTouch(){return {date:'',channel:'Email',status:'Planned',note:''}}
-function cleanOutreach(list){
- if(list==null)return []
- if(!Array.isArray(list)||list.length>400)throw Error('Invalid workspace data')
- return list.map(r=>{
-  if(!r||typeof r!=='object'||Array.isArray(r))throw Error('Invalid workspace data')
-  const name=clip(r.name,120).trim()
-  if(!name)throw Error('Invalid workspace data')
-  const raw=Array.isArray(r.touches)?r.touches:[]
-  if(raw.length>20)throw Error('Invalid workspace data')
-  const touches=raw.map(t=>{
-   if(t!=null&&(typeof t!=='object'||Array.isArray(t)))throw Error('Invalid workspace data')
-   const date=clip(t?.date,10)
-   return {date:dayOK(date)?date:'',channel:outreachChannels.includes(t?.channel)?t.channel:'Email',status:outreachTouchStatus.includes(t?.status)?t.status:'Planned',note:clip(t?.note,280)}
-  })
-  while(touches.length<5)touches.push(blankTouch())
-  const followUp=clip(r.followUp,10)
-  return {id:clip(r.id,80).trim()||crypto.randomUUID(),name,company:clip(r.company,160),location:clip(r.location,80),email:clip(r.email,160),social:clip(r.social,200),phone:clip(r.phone,40),hook:clip(r.hook,500),stage:outreachStages.includes(r.stage)?r.stage:'Identified',owner:outreachOwners.includes(r.owner)?r.owner:'Jaco',followUp:dayOK(followUp)?followUp:'',notes:clip(r.notes,2000),touches}
- })
-}
-function cleanBoard(b,prior){
- if(!b||!Array.isArray(b.records)||!b.tags||typeof b.tags!=='object'||Array.isArray(b.tags))throw Error('Invalid workspace data')
- const outreach=b.outreach==null?(Array.isArray(prior?.outreach)?prior.outreach:[]):cleanOutreach(b.outreach)
- const next={records:b.records,tags:b.tags,outreach}
- if(JSON.stringify(next).length>750000)throw Error('Invalid workspace data')
- return next
-}
-const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261224b"><script defer src="/studio.js?v=20261224b"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
+const shell=login=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner’s Circle · ${login?'Sign in':'Studio'}</title><link rel="icon" href="/logo.jpg"><link rel="stylesheet" href="/studio.css?v=20261225a"><script defer src="/studio.js?v=20261225a"></script></head><body id="${login?'login':'studio'}"><div id="app">Opening Owner’s Circle…</div><dialog id="modal"></dialog></body></html>`
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -207,11 +178,11 @@ module.exports=async(req,res)=>{
   }
   if(!signed)return reply({error:'Sign in required'},401)
   if(post&&body.action==='save'){
+   const b=body.board
+   if(!b||!Array.isArray(b.records)||!b.tags||typeof b.tags!=='object'||JSON.stringify(b).length>500000)return reply({error:'Invalid workspace data'},400)
    const old=await read('board')
    if((old.etag||'')!==body.version)return reply({error:'Coast or Jaco changed this workspace. Reload before saving.'},409)
-   let next
-   try{next=cleanBoard(body.board,old.value)}catch{return reply({error:'Invalid workspace data'},400)}
-   const r=await write('board',next,old.etag);return reply({version:r.etag})
+   const r=await write('board',b,old.etag);return reply({version:r.etag})
   }
   const board=await read('board')
   let data
@@ -220,7 +191,6 @@ module.exports=async(req,res)=>{
    if(!data)throw Error('First sync failed')
    data.failed=true
   }
-  const saved=board.value||{}
-  reply({data,weekly:await getBrief(data),board:{records:Array.isArray(saved.records)?saved.records:[],tags:saved.tags&&typeof saved.tags==='object'&&!Array.isArray(saved.tags)?saved.tags:{},outreach:Array.isArray(saved.outreach)?saved.outreach:[]},version:board.etag||''})
+  reply({data,weekly:await getBrief(data),board:board.value||{records:[],tags:{}},version:board.etag||''})
  }catch(e){console.error('OC workspace',e.name,e.message?.startsWith('First sync')?'sync':'request');reply({error:'Could not load or save the workspace. Please retry.'},503)}
 }

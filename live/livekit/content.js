@@ -13,7 +13,7 @@ window.KIT = {
     followers: 2372,
     episodes: 8,
     accounts: [
-      { platform: "Instagram", handle: "@0wnerscircle",     url: "https://www.instagram.com/0wnerscircle",       views: 77584, posts: 60 },
+      { platform: "Instagram", handle: "@owners.circle",     url: "https://www.instagram.com/owners.circle",       views: 77584, posts: 60 },
       { platform: "YouTube",   handle: "@ownerscircletalk", url: "https://www.youtube.com/@ownerscircletalk",    views: 23636, posts: 66 },
       { platform: "TikTok",    handle: "@jacolaflare",      url: "https://www.tiktok.com/@jacolaflare",          views: 12959, posts: 51 },
       { platform: "TikTok",    handle: "@owners.circle",    url: "https://www.tiktok.com/@owners.circle",        views: 11481, posts: 51 },
@@ -36,7 +36,7 @@ window.KIT = {
     headline: "What should your brand\nbe remembered for?",
     intro: "Owner’s Circle is a DMV interview podcast, hosted by Jaco, where founders, operators and creatives tell the story behind their businesses.",
     photo: "sponsor_collage.jpg",
-    button: { text: "Plan a pilot with Jaco", url: "https://ig.me/m/0wnerscircle" },
+    button: { text: "Plan a pilot with Jaco", url: "https://ig.me/m/owners.circle" },
     sections: ["stats", "watch", "partner", "terms"],
     stats: {
       label: "cumulative views",
@@ -67,7 +67,7 @@ window.KIT = {
     headline: "Pull up a chair.",
     intro: "You built something. Come tell the story behind it, in a long-form, unrushed conversation.",
     photo: "guest_collage.jpg",
-    button: { text: "Pitch yourself or a guest", url: "https://ig.me/m/0wnerscircle" },
+    button: { text: "Pitch yourself or a guest", url: "https://ig.me/m/owners.circle" },
     sections: ["format", "results", "episodes"],
     format: {
       title: "How the conversation runs",
@@ -113,8 +113,8 @@ window.KIT = {
     introForSponsors: "He interviews owners because he is one. For press, panels, speaking and creator partnerships.",
     introForGuests: "Your host. He interviews owners because he is one, so expect a real conversation.",
     photo: "jaco_set.jpg",
-    buttonForSponsors: { text: "Book or feature Jaco", url: "https://ig.me/m/0wnerscircle" },
-    buttonForGuests: { text: "Pitch yourself or a guest", url: "https://ig.me/m/0wnerscircle" },
+    buttonForSponsors: { text: "Book or feature Jaco", url: "https://ig.me/m/owners.circle" },
+    buttonForGuests: { text: "Pitch yourself or a guest", url: "https://ig.me/m/owners.circle" },
     sections: ["story", "topics", "reach", "video"],
     story: {
       title: "The story",

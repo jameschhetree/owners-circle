@@ -19,7 +19,7 @@ var brand='<div class="brand"><img src="design/img/crest_badge.png" alt="Ownerâ€
 function page(o){return '<section class="page"><div class="hero"><div class="txt" style="width:'+o.tw+'in">'+brand+o.head+'<p>'+e(o.intro)+'</p></div><img class="ph" style="width:'+o.pw+'in" src="'+img(o.photo)+'" alt="'+e(o.alt)+'"></div><div class="main">'+o.body+'</div><div class="ft"><a class="btn" href="'+u(o.btn.url)+'">'+e(o.btn.text)+'</a><span><a href="https://www.ownerscircle.club/">ownerscircle.club</a> &nbsp;|&nbsp; <a href="'+o.link[1]+'">'+o.link[0]+'</a></span></div></section>'}
 function build(list,map,where){return list.map(function(n,i){if(!map[n]){problems.push('"'+n+'" is not a section on the '+where+' page.');return ''}return map[n](i)}).join('')}
 var R=function(i){return i?'rule ':''};
-var OC=['@0wnerscircle','https://www.instagram.com/0wnerscircle'],JV=['@jaco.iv','https://www.instagram.com/jaco.iv/'];
+var OC=['@owners.circle','https://www.instagram.com/owners.circle'],JV=['@jaco.iv','https://www.instagram.com/jaco.iv/'];
 var first;
 if(kind==='sponsor'){var P=K.sponsor;
  var pl={};S.accounts.forEach(function(a){pl[a.platform]=(pl[a.platform]||0)+a.views});

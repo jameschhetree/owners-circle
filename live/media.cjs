@@ -11,7 +11,7 @@ function build(data,tags={}){
  s.to=s.checked=fmt(data.time)
  if(new Date(data.time).getUTCFullYear()>2026)s.from='September 1, 2026'
  s.followers=data.rows.reduce((v,r)=>v+r.followers,0)
- const accounts=data.rows.map(r=>s.accounts.find(a=>a.handle==='@'+r.handle))
+ const accounts=data.rows.map(r=>s.accounts.find(a=>a.handle==='@'+r.handle&&a.platform.toLowerCase()===r.platform))
  if(new Set(accounts).size!==5||accounts.includes(undefined))throw Error('Account mismatch')
  kit.jaco.reach.followersNote='followers and subscribers, '+data.rows[4].followers.toLocaleString('en-US')+' of them on @jaco.iv'
  for(const x of [...accounts,...kit.guests])x.views=x.posts=0
